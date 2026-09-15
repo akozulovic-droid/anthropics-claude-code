@@ -1,2 +1,6 @@
 .DS_Store
 
+
+# Context vault - osobni kontekst dokumenti, ne idu na GitHub
+context-vault/*
+!context-vault/README.md
