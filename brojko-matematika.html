@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Brojko – matematika za prvaše</title>
-<meta name="claude:search" content="Edukativna igra matematike na hrvatskom za djecu prvog razreda, s četiri mini-igre za četiri tjedna: skrivalica do 5, kutija za jaja, kućica brojeva i rat kartama do 10. Dijete tapka velike brojeve, skuplja zvjezdice i ruši rekorde uz sovu maskotu i dnevni tajmer od 5 minuta. Vesela, topla grafika prilagođena mobitelu i tabletu.">
+<meta name="claude:search" content="Edukativna igra matematike na hrvatskom za djecu prvog razreda, s četiri mini-igre za četiri tjedna: skrivalica do 6, kutija za jaja, kućica brojeva i rat kartama do 10. Dijete tapka velike brojeve, skuplja zvjezdice i ruši rekorde uz sovu maskotu i dnevni tajmer od 5 minuta. Vesela, topla grafika prilagođena mobitelu i tabletu.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
@@ -71,7 +71,7 @@ button:focus-visible{outline:4px solid var(--purple);outline-offset:3px}
 
 /* tjedan 1: čaša */
 .table{position:relative;width:100%;max-width:560px;padding-top:40px}
-.slots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-bottom:12px solid var(--wood);border-radius:4px}
+.slots{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-bottom:12px solid var(--wood);border-radius:4px}
 .slot{display:flex;align-items:flex-end;justify-content:center;height:clamp(70px,17vw,110px);padding-bottom:4px}
 .obj{font-size:clamp(34px,9vw,64px);line-height:1}
 .slot.reveal .obj{animation:pop .5s}
@@ -313,7 +313,7 @@ function flashBtn(btn, ok) { if (!btn) return; btn.classList.add(ok ? 'ok' : 'no
 function buildPad(max, onPick, container) {
   const c = container || $('#pad');
   c.innerHTML = '';
-  c.style.setProperty('--cols', Math.min(6, max + 1));
+  c.style.setProperty('--cols', max === 6 ? 4 : Math.min(6, max + 1));
   for (let i = 0; i <= max; i++) {
     const b = document.createElement('button');
     b.className = 'num'; b.textContent = i;
@@ -366,7 +366,7 @@ function runDuel(total, done) {
     let tries = 0;
     sh.innerHTML = `<div class="big-emoji">😳</div><div class="duel-msg">Ulovljena sam! Ispravi me!</div>
       <div class="duel-eq">${a} + <span class="qmark">?</span> = ${total}</div><div class="pad" id="dpad"></div>`;
-    const dp = buildPad(total <= 5 ? 5 : 10, (v, btn) => {
+    const dp = buildPad(total <= 6 ? 6 : 10, (v, btn) => {
       if (v === b) {
         flashBtn(btn, true); lockPad(true, dp); session.correct++; addStars(2); Sound.fast(); pop('Dvostruko! ⭐⭐');
         later(() => finish('🏆', `Bravo! ${a} + ${b} = ${total}. Osvojeno +2 ⭐`), 900);
@@ -392,14 +392,14 @@ const cellsOf = parts => { const c = []; parts.forEach(([n, cls]) => { for (let 
 const handText = n => n > 5 ? `${n} = 🖐 5 i još ${n - 5}` : (n === 5 ? '5 = točno jedna puna ruka' : '');
 
 /* =========================================================
-   TJEDAN 1 – Skrivalica do 5
+   TJEDAN 1 – Skrivalica do 6
    ========================================================= */
 function startW1() {
-  gameShell('w1', '🙈 Skrivalica do 5', { top: '<div class="speed"><i id="speedBar"></i></div>' });
+  gameShell('w1', '🙈 Skrivalica do 6', { top: '<div class="speed"><i id="speedBar"></i></div>' });
   const OBJ = ['⭐', '🍓', '🐞', '🎈', '🍪', '🌼', '🐥'];
   const stage = $('#stage');
   let k = 0, lastK = -1, t0 = 0, taskNo = 0;
-  buildPad(5, pick);
+  buildPad(6, pick);
 
   function speed(run) {
     const bar = $('#speedBar'); if (!bar) return;
@@ -409,25 +409,25 @@ function startW1() {
   function next() {
     taskNo++;
     $('#cap').textContent = '';
-    if (taskNo > 2 && Math.random() < DUEL_P) { lockPad(true); runDuel(5, next); return; }
-    do { k = rnd(0, 5); } while (k === lastK);
+    if (taskNo > 2 && Math.random() < DUEL_P) { lockPad(true); runDuel(6, next); return; }
+    do { k = rnd(0, 6); } while (k === lastK);
     lastK = k;
     const o = pickA(OBJ);
     let slots = '';
-    for (let i = 0; i < 6; i++) slots += `<div class="slot" data-i="${i}">${i < 5 ? `<span class="obj">${o}</span>` : ''}</div>`;
-    const start = k === 0 ? 5 : 5 - k, w = k === 0 ? 1 : k;
+    for (let i = 0; i < 7; i++) slots += `<div class="slot" data-i="${i}">${i < 6 ? `<span class="obj">${o}</span>` : ''}</div>`;
+    const start = k === 0 ? 6 : 6 - k, w = k === 0 ? 1 : k;
     stage.innerHTML = `<div class="table"><div class="slots">${slots}</div>
-      <div class="cup" id="cup" style="left:calc(${start} * 100% / 6);width:calc(${w} * 100% / 6)"><div class="cup-body"></div></div></div>`;
+      <div class="cup" id="cup" style="left:calc(${start} * 100% / 7);width:calc(${w} * 100% / 7)"><div class="cup-body"></div></div></div>`;
     lockPad(true);
     const bar = $('#speedBar'); bar.style.transition = 'none'; bar.style.width = '100%';
-    say(pickA(['Pogledaj dobro – ima ih 5!', 'Pazi sad! Ima ih 5.', 'Spremni? Ima ih 5.']));
+    say(pickA(['Pogledaj dobro – ima ih 6!', 'Pazi sad! Ima ih 6.', 'Spremni? Ima ih 6.']));
     later(() => { $('#cup').classList.add('down'); Sound.tone(300, 0.12, 'triangle', 0.08); }, 1100);
     later(() => { lockPad(false); t0 = now(); speed(true); say('Koliko ih se skriva pod čašom?'); }, 1650);
   }
   function reveal() {
     $('#cup').classList.remove('down'); $('#cup').classList.add('up');
-    stage.querySelectorAll('.slot').forEach(s => { if (+s.dataset.i >= 5 - k && +s.dataset.i < 5) s.classList.add('reveal'); });
-    $('#cap').textContent = `${5 - k} vani + ${k} ispod = 5`;
+    stage.querySelectorAll('.slot').forEach(s => { if (+s.dataset.i >= 6 - k && +s.dataset.i < 6) s.classList.add('reveal'); });
+    $('#cap').textContent = `${6 - k} vani + ${k} ispod = 6`;
   }
   function pick(v, btn) {
     lockPad(true); speed(false);
@@ -669,7 +669,7 @@ function startW4() {
 
 /* ---------- izbornik ---------- */
 const GAMES = [
-  { id: 'w1', week: 1, em: '🙈', t: 'Skrivalica do 5', g: 'Koliko se skriva ispod čaše?', cls: 'c1', start: startW1 },
+  { id: 'w1', week: 1, em: '🙈', t: 'Skrivalica do 6', g: 'Koliko se skriva ispod čaše?', cls: 'c1', start: startW1 },
   { id: 'w2', week: 2, em: '🥚', t: 'Kutija za jaja', g: 'Koliko je rupa prazno? Parovi do 10.', cls: 'c2', start: startW2 },
   { id: 'w3', week: 3, em: '🏠', t: 'Kućica brojeva', g: 'Tri prijatelja: koji broj fali?', cls: 'c3', start: startW3 },
   { id: 'w4', week: 4, em: '🃏', t: 'Rat kartama', g: 'Nađi dvije karte za 10!', cls: 'c4', start: startW4 }
