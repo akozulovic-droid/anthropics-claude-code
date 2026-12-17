@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Brojko – matematika za prvaše</title>
-<meta name="claude:search" content="Edukativna igra matematike na hrvatskom za djecu prvog razreda, s četiri mini-igre za četiri tjedna: skrivalica do 6, kutija za jaja, kućica brojeva i rat kartama do 10. Dijete tapka velike brojeve, skuplja zvjezdice i ruši rekorde uz sovu maskotu i dnevni tajmer od 5 minuta. Vesela, topla grafika prilagođena mobitelu i tabletu.">
+<meta name="claude:search" content="Edukativna igra matematike na hrvatskom za djecu prvog razreda, s pet mini-igara: skrivalica do 6, kutija za jaja, kućica brojeva, rat kartama do 10 i munjeviti računi za automatizaciju zbrajanja i oduzimanja. Dijete tapka velike brojeve, skuplja zvjezdice i ruši rekorde uz sovu maskotu i dnevni tajmer od 5 minuta. Vesela, topla grafika prilagođena mobitelu i tabletu.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
@@ -40,7 +40,10 @@ button:focus-visible{outline:4px solid var(--purple);outline-offset:3px}
 .wcard .t{font-size:22px;font-weight:700;line-height:1.1}
 .wcard .g{font-size:15px;opacity:.95;font-weight:500}
 .wcard .rec{position:absolute;top:12px;right:12px;background:var(--yellow);color:var(--ink);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700;animation:pulse 1.6s infinite}
-.c1{background:var(--orange)}.c2{background:var(--green)}.c3{background:var(--blue)}.c4{background:var(--pink)}
+.c1{background:var(--orange)}.c2{background:var(--green)}.c3{background:var(--blue)}.c4{background:var(--pink)}.c5{background:var(--purple)}
+.wcard.wide{grid-column:1/-1;min-height:0;display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:center}
+.wcard.wide .badge{grid-column:1/-1;justify-self:start}
+.wcard.wide .em{grid-row:span 2;margin:0}
 .parent{margin-top:18px;background:#fff;border-radius:20px;padding:14px 16px;box-shadow:var(--shadow);font-size:16px;font-weight:500;color:var(--muted);line-height:1.45}
 .parent b{color:var(--ink)}
 .menu-stats{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px}
@@ -140,6 +143,11 @@ button:focus-visible{outline:4px solid var(--purple);outline-offset:3px}
 .cell.b{background:var(--blue);border-color:#2A6FB8}
 .cell.q{border:3px dashed var(--purple);background:#F3EEFF;color:var(--purple)}
 .cell.q:after{content:"?"}
+.cell.x{background:#FFD3DE;border-color:var(--pink);color:var(--pink);font-size:24px}
+.cell.x:after{content:"✕"}
+.drill-eq{font-size:clamp(56px,16vw,96px);font-weight:700;line-height:1;white-space:nowrap}
+.prog{height:14px;background:#EFE3FF;border-radius:99px;overflow:hidden;margin-top:8px}
+.prog i{display:block;height:100%;background:var(--purple);transition:width .4s}
 .lp-line{font-size:clamp(20px,5.4vw,26px);font-weight:700;margin:4px 0}
 
 /* pohvala */
@@ -667,18 +675,132 @@ function startW4() {
   $('#go').onclick = () => { Sound.click(); start(); };
 }
 
+/* =========================================================
+   TJEDAN 5 – Munjeviti računi (automatizacija + i − do 10)
+   Svaki zadatak se prati: 3 munjevita točna odgovora zaredom = „naučeno”.
+   Zadaci s greškom vraćaju se nakon 2 zadatka i dolaze češće.
+   ========================================================= */
+function startW5() {
+  const ROUND = 20, FAST_MS = 3000, MASTER = 3;
+  const FACTS = [];
+  for (let a = 1; a <= 9; a++) for (let b = 1; a + b <= 10; b++) FACTS.push(a + '+' + b);
+  for (let c = 2; c <= 10; c++) for (let d = 1; d < c; d++) FACTS.push(c + '-' + d);
+  const parse = k => { const op = k.includes('+') ? '+' : '-', [x, y] = k.split(op).map(Number); return { x, y, op, ans: op === '+' ? x + y : x - y, size: op === '+' ? x + y : x }; };
+  const mem = store.get('w5mem', {});
+  const m = k => mem[k] || (mem[k] = { s: 0, w: 0, n: 0 });
+  const mastered = k => mem[k] && mem[k].s >= MASTER;
+  const masteredCount = () => FACTS.filter(mastered).length;
+
+  gameShell('w5', '⚡ Munjeviti računi', {
+    top: `<div class="stats"><span>📝 <b id="w5n">0</b>/${ROUND}</span><span>🔥 <b id="w5s">0</b></span><span>🧠 <b id="w5m">0</b>/${FACTS.length}</span></div>
+          <div class="prog" aria-label="Naučeni zadaci"><i id="w5bar"></i></div><div class="speed"><i id="speedBar"></i></div>`
+  });
+  const stage = $('#stage');
+  let cur = null, last = '', t0 = 0, tries = 0, active = false, taskNo = 0, done = 0, streak = 0, roundFast = 0, roundOk = 0, newlyMastered = 0, bestStreakRound = 0;
+  let retry = [];
+  buildPad(10, pick);
+
+  function paint() {
+    const mc = masteredCount();
+    $('#w5m').textContent = mc; $('#w5bar').style.width = (mc / FACTS.length * 100) + '%';
+    $('#w5n').textContent = done; $('#w5s').textContent = streak;
+  }
+  function speed(run) {
+    const bar = $('#speedBar'); if (!bar) return;
+    if (run) { bar.style.transition = 'none'; bar.style.width = '100%'; void bar.offsetWidth; bar.style.transition = `width ${FAST_MS / 1000}s linear`; bar.style.width = '0%'; }
+    else { const w = getComputedStyle(bar).width; bar.style.transition = 'none'; bar.style.width = w; }
+  }
+  function chooseFact() {
+    const due = retry.findIndex(r => r.due <= taskNo && r.k !== last);
+    if (due >= 0) return retry.splice(due, 1)[0].k;
+    const pool = FACTS.filter(k => k !== last);
+    const weak = pool.filter(k => mem[k] && mem[k].n > 0 && !mastered(k));
+    const unseen = pool.filter(k => !mem[k] || mem[k].n === 0).sort((p, q) => parse(p).size - parse(q).size || (parse(p).op === '+' ? -1 : 1));
+    const known = pool.filter(mastered);
+    const r = Math.random();
+    if (weak.length && (r < 0.55 || !unseen.length)) {          // slabiji zadaci češće, po broju grešaka
+      const bag = []; weak.forEach(k => { for (let i = 0; i <= Math.min(3, mem[k].w); i++) bag.push(k); });
+      return pickA(bag);
+    }
+    if (unseen.length && (r < 0.9 || !known.length)) return pickA(unseen.slice(0, 6)); // novi, od lakših prema težima
+    if (known.length) return pickA(known);                       // povremeno ponavljanje naučenog
+    return pickA(pool);
+  }
+  function next() {
+    if (done >= ROUND) return finish();
+    taskNo++;
+    $('#cap').textContent = '';
+    if (taskNo > 3 && Math.random() < DUEL_P) { active = false; lockPad(true); speed(false); runDuel(rnd(5, 10), next); return; }
+    const k = chooseFact(); last = k; cur = { k, ...parse(k) };
+    m(k).n++;
+    tries = 0;
+    stage.innerHTML = `<div class="drill-eq">${cur.x} ${cur.op === '+' ? '+' : '−'} ${cur.y} = <span class="qmark">?</span></div>`;
+    say(pickA(['Brzo!', 'Koliko je?', 'Ajmo!', 'Munjevito!']));
+    active = true; lockPad(false); t0 = now(); speed(true);
+  }
+  function frame() {
+    if (cur.op === '+') showFrame(cellsOf([[cur.x, 'a'], [cur.y, 'b']]), [`${cur.x} + ${cur.y}`, cur.ans > 5 ? '🖐 Puna ruka i još…' : 'Koliko ih je zajedno?']);
+    else showFrame(cellsOf([[cur.x - cur.y, 'a'], [cur.y, 'x']]), [`Imamo ${cur.x}, a ${cur.y} odlazi ✕`, 'Koliko ostaje?']);
+  }
+  function pick(v, btn) {
+    if (!active) return;
+    const st = m(cur.k);
+    if (v === cur.ans) {
+      active = false; lockPad(true); speed(false); flashBtn(btn, true);
+      const fast = tries === 0 && now() - t0 < FAST_MS;
+      const wasMastered = st.s >= MASTER;
+      if (fast) { st.s++; streak++; roundFast++; } else { streak = 0; }
+      if (tries === 0) roundOk++;
+      bestStreakRound = Math.max(bestStreakRound, streak);
+      reward(fast);
+      if (!wasMastered && st.s >= MASTER) { newlyMastered++; later(() => { pop('Naučeno! 🧠'); say(`${cur.x} ${cur.op === '+' ? '+' : '−'} ${cur.y} sad znaš napamet! 🧠`); }, 700); }
+      $('#cap').textContent = `${cur.x} ${cur.op === '+' ? '+' : '−'} ${cur.y} = ${cur.ans}`;
+      store.set('w5mem', mem);
+      done++; paint();
+      later(next, fast ? 900 : 1300);
+    } else {
+      tries++; flashBtn(btn, false); Sound.bad(); speed(false);
+      st.s = 0; st.w++; streak = 0; paint();
+      if (tries === 1) retry.push({ k: cur.k, due: taskNo + 2 });   // vrati ga uskoro
+      store.set('w5mem', mem);
+      say('Skoro, pogledaj Laku peticu!');
+      later(frame, 450);
+    }
+  }
+  function finish() {
+    active = false; lockPad(true);
+    const prev = store.get('w5best', 0), isRec = bestStreakRound > prev;
+    if (isRec) { store.set('w5best', bestStreakRound); session.records.set('w5', `⚡ Munjeviti računi: ${bestStreakRound} munjevitih zaredom`); }
+    Sound.win();
+    sheet(`<div class="big-emoji">${isRec ? '🏆' : '🎉'}</div>
+      <div class="res-title">${isRec ? 'NOVI REKORD!' : 'Runda gotova!'}</div>
+      <div class="res-line">Točno iz prve: <b>${roundOk}/${ROUND}</b></div>
+      <div class="res-line">Munjevito: <b>${roundFast}</b> ⚡</div>
+      <div class="res-line">Novo naučeno: <b>${newlyMastered}</b> 🧠</div>
+      <div class="res-sub">Najduži niz: ${bestStreakRound} 🔥 ${isRec ? '' : `(rekord ${prev})`}<br>Ukupno naučeno: ${masteredCount()} od ${FACTS.length}</div>
+      <div class="row"><button class="btn green" id="again">Još jednom 🔁</button></div>`);
+    $('#again').onclick = () => { Sound.click(); closeOverlay(); done = 0; streak = 0; roundFast = 0; roundOk = 0; newlyMastered = 0; bestStreakRound = 0; paint(); next(); };
+  }
+
+  paint();
+  say('Riješi 20 računa što brže!');
+  stage.innerHTML = `<div class="intro"><div class="intro-emoji">⚡🧠</div><div class="intro-text">Zbrajanje i oduzimanje do 10.<br>Odgovori prije nego traka nestane!</div><button class="btn green big" id="go">Kreni! 🏁</button></div>`;
+  $('#go').onclick = () => { Sound.click(); next(); };
+}
+
 /* ---------- izbornik ---------- */
 const GAMES = [
   { id: 'w1', week: 1, em: '🙈', t: 'Skrivalica do 6', g: 'Koliko se skriva ispod čaše?', cls: 'c1', start: startW1 },
   { id: 'w2', week: 2, em: '🥚', t: 'Kutija za jaja', g: 'Koliko je rupa prazno? Parovi do 10.', cls: 'c2', start: startW2 },
   { id: 'w3', week: 3, em: '🏠', t: 'Kućica brojeva', g: 'Tri prijatelja: koji broj fali?', cls: 'c3', start: startW3 },
-  { id: 'w4', week: 4, em: '🃏', t: 'Rat kartama', g: 'Nađi dvije karte za 10!', cls: 'c4', start: startW4 }
+  { id: 'w4', week: 4, em: '🃏', t: 'Rat kartama', g: 'Nađi dvije karte za 10!', cls: 'c4', start: startW4 },
+  { id: 'w5', week: 5, em: '⚡', t: 'Munjeviti računi', g: 'Zbrajanje i oduzimanje do 10 – dok ne ide napamet.', cls: 'c5 wide', start: startW5 }
 ];
 function recommendedWeek() {
   const first = store.get('firstDay', null);
   if (!first) return 1;
   const d = Math.floor((new Date(todayStr() + 'T00:00:00') - new Date(first + 'T00:00:00')) / 86400000);
-  return Math.min(4, Math.floor(d / 7) + 1);
+  return Math.min(5, Math.floor(d / 7) + 1);
 }
 function markDay() {
   const t = todayStr();
@@ -707,7 +829,7 @@ function showMenu() {
         <span class="t">${g.t}</span>
         <span class="g">${g.g}</span>
       </button>`).join('')}</div>
-    <div class="parent"><b>Za roditelje:</b> 5 minuta igre dnevno. Svaki tjedan jedna igra (oznaka „Danas” prati raspored od prvog dana igre), ali sve su otključane. Tajmer kreće kad dijete odabere igru i staje u izborniku.</div>`;
+    <div class="parent"><b>Za roditelje:</b> 5 minuta igre dnevno. Svaki tjedan jedna igra (oznaka „Danas” prati raspored od prvog dana igre), ali sve su otključane. Tajmer kreće kad dijete odabere igru i staje u izborniku. <b>Munjeviti računi</b> pamte koje račune dijete zna napamet (3 brza točna odgovora zaredom) i češće vraćaju one u kojima griješi.</div>`;
   document.querySelectorAll('.wcard').forEach(b => b.onclick = () => startGame(b.dataset.id));
 }
 function startGame(id) {
