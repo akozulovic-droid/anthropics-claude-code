@@ -682,25 +682,35 @@ function startW4() {
    ========================================================= */
 function startW5() {
   const ROUND = 20, FAST_MS = 3000, MASTER = 3;
-  const FACTS = [];
-  for (let a = 1; a <= 9; a++) for (let b = 1; a + b <= 10; b++) FACTS.push(a + '+' + b);
-  for (let c = 2; c <= 10; c++) for (let d = 1; d < c; d++) FACTS.push(c + '-' + d);
+  const ALL = [];
+  for (let a = 1; a <= 9; a++) for (let b = 1; a + b <= 10; b++) ALL.push(a + '+' + b);
+  for (let c = 2; c <= 10; c++) for (let d = 1; d < c; d++) ALL.push(c + '-' + d);
+  let LIMIT = store.get('w5lim', 6), FACTS = [];   // raspon: do 6 (početak) ili do 10
   const parse = k => { const op = k.includes('+') ? '+' : '-', [x, y] = k.split(op).map(Number); return { x, y, op, ans: op === '+' ? x + y : x - y, size: op === '+' ? x + y : x }; };
   const mem = store.get('w5mem', {});
   const m = k => mem[k] || (mem[k] = { s: 0, w: 0, n: 0 });
   const mastered = k => mem[k] && mem[k].s >= MASTER;
   const masteredCount = () => FACTS.filter(mastered).length;
+  const factsFor = l => ALL.filter(k => parse(k).size <= l);
+  FACTS = factsFor(LIMIT);
 
   gameShell('w5', '⚡ Munjeviti računi', {
-    top: `<div class="stats"><span>📝 <b id="w5n">0</b>/${ROUND}</span><span>🔥 <b id="w5s">0</b></span><span>🧠 <b id="w5m">0</b>/${FACTS.length}</span></div>
+    top: `<div class="stats"><span>📝 <b id="w5n">0</b>/${ROUND}</span><span>🔥 <b id="w5s">0</b></span><span>🧠 <b id="w5m">0</b>/<span id="w5tot">${FACTS.length}</span></span></div>
           <div class="prog" aria-label="Naučeni zadaci"><i id="w5bar"></i></div><div class="speed"><i id="speedBar"></i></div>`
   });
   const stage = $('#stage');
   let cur = null, last = '', t0 = 0, tries = 0, active = false, taskNo = 0, done = 0, streak = 0, roundFast = 0, roundOk = 0, newlyMastered = 0, bestStreakRound = 0;
   let retry = [];
-  buildPad(10, pick);
+  buildPad(LIMIT, pick);
 
+  function setLimit(l) {
+    LIMIT = l; store.set('w5lim', l); FACTS = factsFor(l); retry = [];
+    buildPad(l, pick); lockPad(true); paint();
+    document.querySelectorAll('[data-lim]').forEach(b => b.classList.toggle('orange', +b.dataset.lim === l));
+    $('#limTxt').textContent = l;
+  }
   function paint() {
+    $('#w5tot').textContent = FACTS.length;
     const mc = masteredCount();
     $('#w5m').textContent = mc; $('#w5bar').style.width = (mc / FACTS.length * 100) + '%';
     $('#w5n').textContent = done; $('#w5s').textContent = streak;
@@ -784,7 +794,14 @@ function startW5() {
 
   paint();
   say('Riješi 20 računa što brže!');
-  stage.innerHTML = `<div class="intro"><div class="intro-emoji">⚡🧠</div><div class="intro-text">Zbrajanje i oduzimanje do 10.<br>Odgovori prije nego traka nestane!</div><button class="btn green big" id="go">Kreni! 🏁</button></div>`;
+  stage.innerHTML = `<div class="intro"><div class="intro-emoji">⚡🧠</div><div class="intro-text">Zbrajanje i oduzimanje do <span id="limTxt">${LIMIT}</span>.<br>Odgovori prije nego traka nestane!</div>
+    <div class="row" style="margin-top:0"><button class="btn blue" data-lim="6">Do 6</button><button class="btn blue" data-lim="10">Do 10</button></div>
+    <div class="res-sub" id="ready"></div>
+    <button class="btn green big" id="go">Kreni! 🏁</button></div>`;
+  document.querySelectorAll('[data-lim]').forEach(b => b.onclick = () => { Sound.click(); setLimit(+b.dataset.lim); });
+  setLimit(LIMIT);
+  const six = factsFor(6), sixDone = six.filter(mastered).length;
+  if (LIMIT === 6 && sixDone >= six.length * 0.8) $('#ready').textContent = 'Do 6 ide napamet! Spremni za „Do 10” 🎉';
   $('#go').onclick = () => { Sound.click(); next(); };
 }
 
@@ -794,7 +811,7 @@ const GAMES = [
   { id: 'w2', week: 2, em: '🥚', t: 'Kutija za jaja', g: 'Koliko je rupa prazno? Parovi do 10.', cls: 'c2', start: startW2 },
   { id: 'w3', week: 3, em: '🏠', t: 'Kućica brojeva', g: 'Tri prijatelja: koji broj fali?', cls: 'c3', start: startW3 },
   { id: 'w4', week: 4, em: '🃏', t: 'Rat kartama', g: 'Nađi dvije karte za 10!', cls: 'c4', start: startW4 },
-  { id: 'w5', week: 5, em: '⚡', t: 'Munjeviti računi', g: 'Zbrajanje i oduzimanje do 10 – dok ne ide napamet.', cls: 'c5 wide', start: startW5 }
+  { id: 'w5', week: 5, em: '⚡', t: 'Munjeviti računi', g: 'Zbrajanje i oduzimanje do 6, pa do 10 – dok ne ide napamet.', cls: 'c5 wide', start: startW5 }
 ];
 function recommendedWeek() {
   const first = store.get('firstDay', null);
