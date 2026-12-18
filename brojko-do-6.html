@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Brojko do 6 – matematika za prvaše</title>
+<meta name="claude:search" content="Edukativna igra matematike na hrvatskom za djecu prvog razreda, sve u rasponu brojeva do 6: skrivalica, kutija za jaja, kućica brojeva, rat kartama i munjeviti računi za zbrajanje i oduzimanje do 6. Dijete tapka velike brojeve, skuplja zvjezdice i ruši rekorde uz sovu maskotu i dnevni tajmer od 5 minuta. Vesela, topla grafika prilagođena mobitelu i tabletu.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#FFF4E2;--card:#fff;--ink:#3A2E39;--muted:#7C6B73;--orange:#FF8A3D;--yellow:#FFC93C;--green:#2FB673;--blue:#3E8EDE;--pink:#F2577C;--purple:#8E6CE0;--wood:#E9C9A0;--shadow:0 6px 0 rgba(58,46,57,.12)}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+html,body{min-height:100%}
+body{font-family:"Fredoka",ui-rounded,"SF Pro Rounded","Segoe UI Rounded","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none;overflow-x:clip;font-weight:600}
+button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:4px solid var(--purple);outline-offset:3px}
+#app{max-width:760px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:calc(8px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom))}
+
+/* gornja traka */
+.topbar{display:flex;align-items:center;gap:8px;padding:4px 0 10px}
+.icon-btn{width:48px;height:48px;flex:none;border-radius:16px;border:none;background:#fff;font-size:24px;box-shadow:var(--shadow)}
+.pill{background:#fff;border-radius:999px;padding:8px 14px;font-weight:700;font-size:20px;box-shadow:var(--shadow);display:flex;gap:6px;align-items:center;white-space:nowrap}
+.pill.bump{animation:bump .4s}
+.timer{margin-left:auto}
+.timer.low{background:var(--pink);color:#fff}
+.end-btn{height:48px;flex:none;padding:0 16px;border:none;border-radius:16px;background:var(--pink);color:#fff;font-weight:700;font-size:18px;box-shadow:0 6px 0 #C23C5F}
+.icon-btn:active,.end-btn:active,.btn:active,.num:active,.wcard:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.invisible{visibility:hidden}
+
+/* izbornik */
+.hello{display:flex;align-items:center;gap:12px;margin:6px 0 14px}
+.hello .owl{font-size:64px}
+.hello h1{font-size:clamp(28px,7vw,42px);line-height:1.05;font-weight:700}
+.hello p{color:var(--muted);font-size:17px;margin-top:4px}
+.weeks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.wcard{position:relative;border:none;border-radius:26px;padding:16px;min-height:178px;color:#fff;text-align:left;display:flex;flex-direction:column;gap:4px;box-shadow:0 8px 0 rgba(0,0,0,.18)}
+.wcard .badge{align-self:flex-start;background:rgba(255,255,255,.28);border-radius:999px;padding:4px 10px;font-size:14px}
+.wcard .em{font-size:52px;line-height:1.1;margin-top:4px}
+.wcard .t{font-size:22px;font-weight:700;line-height:1.1}
+.wcard .g{font-size:15px;opacity:.95;font-weight:500}
+.wcard .rec{position:absolute;top:12px;right:12px;background:var(--yellow);color:var(--ink);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700;animation:pulse 1.6s infinite}
+.c1{background:var(--orange)}.c2{background:var(--green)}.c3{background:var(--blue)}.c4{background:var(--pink)}.c5{background:var(--purple)}
+.wcard.wide{grid-column:1/-1;min-height:0;display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:center}
+.wcard.wide .badge{grid-column:1/-1;justify-self:start}
+.wcard.wide .em{grid-row:span 2;margin:0}
+.parent{margin-top:18px;background:#fff;border-radius:20px;padding:14px 16px;box-shadow:var(--shadow);font-size:16px;font-weight:500;color:var(--muted);line-height:1.45}
+.parent b{color:var(--ink)}
+.menu-stats{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+.menu-stats .pill{font-size:16px}
+
+/* igra */
+.game{display:flex;flex-direction:column;flex:1}
+.game-title{font-size:clamp(24px,6vw,32px);font-weight:700;text-align:center;line-height:1.1}
+.mascot{display:flex;align-items:center;gap:10px;margin:8px 0 10px}
+.owl{font-size:46px;line-height:1;animation:bob 2.4s ease-in-out infinite;flex:none}
+.bubble{background:#fff;border-radius:18px;padding:10px 14px;font-weight:700;font-size:clamp(18px,4.6vw,22px);position:relative;box-shadow:var(--shadow);min-height:48px;flex:1;display:flex;align-items:center}
+.bubble:before{content:"";position:absolute;left:-9px;top:50%;transform:translateY(-50%);border:9px solid transparent;border-right-color:#fff;border-left:0}
+.stage{background:#fff;border-radius:26px;box-shadow:var(--shadow);padding:16px;min-height:210px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+.stage.felt{background:#2E9E6B;box-shadow:0 6px 0 #1F7A50, inset 0 0 0 6px #3BB27C}
+.caption{min-height:44px;text-align:center;font-size:clamp(22px,6vw,30px);font-weight:700;margin:8px 0;color:var(--purple)}
+.stats{display:flex;justify-content:space-around;gap:6px;flex-wrap:wrap;font-size:19px;font-weight:700;background:#fff;border-radius:16px;padding:8px;box-shadow:var(--shadow);margin:8px 0 0}
+.speed{height:12px;background:#F1E3D2;border-radius:99px;overflow:hidden;margin:8px 0 0}
+.speed i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--yellow),var(--orange));border-radius:99px}
+.hint{border:none;background:var(--yellow);color:var(--ink);font-weight:700;font-size:18px;border-radius:999px;padding:10px 18px;box-shadow:0 5px 0 #D9A41A;margin:0 auto 10px;display:block;min-height:48px}
+.hint.pulse{animation:pulse 1s infinite}
+
+/* brojčanik */
+.pad{display:grid;grid-template-columns:repeat(var(--cols,6),minmax(0,1fr));gap:10px;margin-top:auto;padding-top:6px}
+.num{height:clamp(58px,12vw,78px);font-size:clamp(28px,7vw,40px);font-weight:700;border:none;border-radius:18px;background:#fff;color:var(--ink);box-shadow:0 6px 0 #E7D3BC;transition:opacity .15s}
+.num.ok{background:var(--green);color:#fff;box-shadow:0 6px 0 #1E8C55}
+.num.no{background:var(--pink);color:#fff;animation:shake .4s}
+.pad.locked .num{opacity:.5}
+
+/* tjedan 1: čaša */
+.table{position:relative;width:100%;max-width:560px;padding-top:40px}
+.slots{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-bottom:12px solid var(--wood);border-radius:4px}
+.slot{display:flex;align-items:flex-end;justify-content:center;height:clamp(70px,17vw,110px);padding-bottom:4px}
+.obj{font-size:clamp(34px,9vw,64px);line-height:1}
+.slot.reveal .obj{animation:pop .5s}
+.cup{position:absolute;bottom:12px;height:clamp(92px,21vw,138px);padding:0 3px;z-index:2;transform:translateY(-200%);opacity:0;transition:transform .45s cubic-bezier(.3,1.35,.5,1),opacity .2s}
+.cup.down{transform:translateY(0);opacity:1}
+.cup.up{transform:translateY(-72%);opacity:1}
+.cup-body{width:100%;height:100%;background:linear-gradient(90deg,#5FB2F5,#2F7FD0 70%,#2A6FB8);clip-path:polygon(14% 0,86% 0,100% 100%,0 100%);border-radius:8px;position:relative}
+.cup-body:after{content:"";position:absolute;left:24%;top:10%;width:9%;height:76%;background:rgba(255,255,255,.35);border-radius:99px}
+
+/* tjedan 2: kutija */
+.carton{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;background:#F3D9B1;padding:14px;border-radius:24px;width:100%;max-width:440px;box-shadow:inset 0 -6px 0 #E2BF8C}
+.hole{aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 38%,#B98854,#9A6A37);display:flex;align-items:center;justify-content:center;box-shadow:inset 0 6px 8px rgba(0,0,0,.3)}
+.hole .egg{font-size:clamp(24px,7vw,44px);animation:pop .3s backwards}
+
+/* tjedan 3: kućica */
+.tri{width:100%;max-width:360px;height:auto}
+.tri .node.hid circle{animation:dash 1.2s linear infinite}
+.tri .node.fill{animation:pop .5s;transform-box:fill-box;transform-origin:center}
+
+/* tjedan 4: karte */
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:100%;max-width:440px}
+.pcard{aspect-ratio:3/4;border:none;border-radius:18px;background:#fff;box-shadow:0 6px 0 #C9B9A6, inset 0 0 0 4px #F3E6D6;font-size:clamp(46px,13vw,76px);font-weight:700;color:var(--ink);position:relative;transition:transform .15s}
+.pcard .s{position:absolute;top:8px;left:10px;font-size:18px}
+.pcard .s2{top:auto;left:auto;bottom:8px;right:10px}
+.pcard.sel{transform:translateY(-10px);box-shadow:0 12px 0 var(--yellow), inset 0 0 0 6px var(--yellow)}
+.pcard.got{animation:fly .45s forwards}
+.pcard.bad{animation:shake .4s;box-shadow:0 6px 0 #C23C5F, inset 0 0 0 6px var(--pink)}
+.pcard.new{animation:deal .35s}
+
+/* intro / rezultat */
+.intro{text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
+.intro-emoji{font-size:64px}
+.intro-text{font-size:clamp(20px,5vw,26px);font-weight:700;line-height:1.25}
+.felt .intro-text{color:#fff}
+.btn{border:none;border-radius:20px;padding:14px 22px;font-size:24px;font-weight:700;color:#fff;box-shadow:0 6px 0 rgba(0,0,0,.2);min-height:64px}
+.btn.green{background:var(--green)}.btn.red{background:var(--pink)}.btn.blue{background:var(--blue)}.btn.orange{background:var(--orange)}
+.btn.big{font-size:28px;padding:16px 34px}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.row .btn{flex:1;min-width:140px}
+
+/* overlay */
+.overlay{position:fixed;inset:0;background:rgba(58,46,57,.5);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.overlay.hidden{display:none}
+.sheet{background:#fff;border-radius:28px;padding:20px;max-width:520px;width:100%;text-align:center;animation:sheetIn .3s;box-shadow:0 10px 0 rgba(0,0,0,.15);max-height:94dvh;overflow:auto}
+.duel-badge{display:inline-block;background:var(--pink);color:#fff;border-radius:999px;padding:6px 16px;font-size:20px;font-weight:700;animation:pulse 1s infinite}
+.sheet .mascot{justify-content:center}
+.sheet .bubble{flex:0 1 auto;background:#FFF4E2}
+.sheet .bubble:before{border-right-color:#FFF4E2}
+.duel-eq{font-size:clamp(44px,13vw,66px);font-weight:700;margin:6px 0;line-height:1.1}
+.duel-q{font-size:24px;font-weight:700;color:var(--muted)}
+.duel-msg{font-size:clamp(20px,5.4vw,26px);font-weight:700;margin:10px 0;line-height:1.3}
+.qmark{display:inline-block;min-width:1.1em;color:var(--purple);border-bottom:6px dashed var(--purple)}
+.big-emoji{font-size:72px;line-height:1.1}
+.res-title{font-size:clamp(28px,8vw,40px);font-weight:700;color:var(--orange)}
+.res-line{font-size:24px;margin-top:6px}
+.res-sub{font-size:18px;color:var(--muted);margin-top:6px;font-weight:500}
+
+/* laka petica */
+.lp-title{font-size:28px;font-weight:700;color:var(--orange)}
+.frame{background:#FFF1DA;border-radius:18px;padding:12px;margin:12px auto;max-width:360px;display:flex;flex-direction:column;gap:10px}
+.hand-label{font-size:18px;font-weight:700;text-align:left;color:#B87A00}
+.frow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:6px;border-radius:14px}
+.frow.hand{background:#FFE39A;box-shadow:inset 0 0 0 4px var(--yellow)}
+.cell{aspect-ratio:1;border-radius:50%;background:#fff;border:3px solid #EAD6BB;animation:pop .35s backwards;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px}
+.cell.a{background:var(--orange);border-color:#E07020}
+.cell.b{background:var(--blue);border-color:#2A6FB8}
+.cell.q{border:3px dashed var(--purple);background:#F3EEFF;color:var(--purple)}
+.cell.q:after{content:"?"}
+.cell.off{visibility:hidden}
+.cell.x{background:#FFD3DE;border-color:var(--pink);color:var(--pink);font-size:24px}
+.cell.x:after{content:"✕"}
+.drill-eq{font-size:clamp(56px,16vw,96px);font-weight:700;line-height:1;white-space:nowrap}
+.prog{height:14px;background:#EFE3FF;border-radius:99px;overflow:hidden;margin-top:8px}
+.prog i{display:block;height:100%;background:var(--purple);transition:width .4s}
+.lp-line{font-size:clamp(20px,5.4vw,26px);font-weight:700;margin:4px 0}
+
+/* pohvala */
+#toast{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);font-size:clamp(40px,11vw,66px);font-weight:700;color:var(--orange);text-shadow:0 4px 0 #fff,0 0 18px #fff;opacity:0;pointer-events:none;z-index:60;white-space:nowrap}
+#toast.show{animation:toast 1.1s forwards}
+.flystar{position:fixed;left:0;top:0;font-size:40px;z-index:70;pointer-events:none}
+
+/* kraj */
+.end{text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;flex:1;justify-content:center}
+.trophy{font-size:100px;animation:bob 2s ease-in-out infinite}
+.end h1{font-size:clamp(30px,8vw,46px);line-height:1.05}
+.end-stars{font-size:clamp(44px,12vw,64px);font-weight:700;color:var(--orange)}
+.end-stars small{font-size:.45em;color:var(--ink)}
+.end-sub{font-size:20px;color:var(--muted)}
+.records{background:#FFF1DA;border-radius:20px;padding:12px 18px;width:100%;max-width:440px}
+.rec-title{font-size:22px;font-weight:700;color:var(--pink)}
+.rec{font-size:19px;margin-top:4px}
+.end .mascot{max-width:520px;width:100%}
+.confetti{position:fixed;top:-40px;font-size:28px;z-index:40;pointer-events:none;animation:fall linear forwards}
+
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes pop{0%{transform:scale(.2);opacity:0}70%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes bump{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
+@keyframes sheetIn{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}70%{opacity:1;transform:translate(-50%,-62%) scale(1)}100%{opacity:0;transform:translate(-50%,-80%) scale(1)}}
+@keyframes fly{to{transform:translateY(-60px) scale(.3) rotate(20deg);opacity:0}}
+@keyframes deal{from{transform:translateY(-30px) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes dash{to{stroke-dashoffset:-36}}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+@media (max-width:420px){.weeks{gap:10px}.wcard{min-height:160px;padding:13px}.wcard .em{font-size:44px}.wcard .t{font-size:19px}.pill{font-size:17px;padding:7px 11px}.icon-btn{width:44px;height:44px;font-size:21px}.end-btn{height:44px;padding:0 12px;font-size:16px}}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <button id="homeBtn" class="icon-btn invisible" aria-label="Izbornik">🏠</button>
+    <div class="pill" id="starsPill" aria-label="Zvjezdice">⭐ <span id="starCount">0</span></div>
+    <div class="pill timer" id="timerPill" aria-label="Preostalo vrijeme">⏱ <span id="timerText">5:00</span></div>
+    <button id="soundBtn" class="icon-btn" aria-label="Zvuk uključen/isključen">🔊</button>
+    <button id="endBtn" class="end-btn invisible">Kraj</button>
+  </header>
+  <main id="screen"></main>
+</div>
+<div id="overlay" class="overlay hidden"></div>
+<div id="toast"></div>
+
+<script>
+{
+/* ---------- pomoćne funkcije ---------- */
+const $ = s => document.querySelector(s);
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pickA = arr => arr[Math.floor(Math.random() * arr.length)];
+const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const now = () => performance.now();
+const fmtS = ms => (ms / 1000).toFixed(1).replace('.', ',');
+const plural = (n, one, few, many) => { const m10 = n % 10, m100 = n % 100; if (m10 === 1 && m100 !== 11) return one; if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few; return many; };
+const todayStr = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+
+const MAX = 6;   // najveći broj u igrama 2–5 (verzija „do 6” ima MAX = 6)
+const PREFIX = MAX === 10 ? 'brojko_' : 'brojko' + MAX + '_';
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(PREFIX + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(PREFIX + k, JSON.stringify(v)); } catch (e) {} }
+};
+
+const DUEL_P = 0.2;          // 20 % zadataka je dvoboj
+const SESSION_SEC = 300;     // 5 minuta
+
+const GOOD = ['Bravo!', 'Točno!', 'Super!', 'Odlično!', 'Tako je!'];
+const FAST = ['Munjevito! ⚡', 'Brzo kao munja! ⚡', 'Super brzo! ⚡'];
+
+/* ---------- zvuk (Web Audio API) ---------- */
+const Sound = {
+  ctx: null,
+  on: store.get('sound', true),
+  ensure() {
+    try {
+      if (!this.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) this.ctx = new AC(); }
+      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+    } catch (e) {}
+  },
+  tone(freq, dur, type = 'sine', vol = 0.12, delay = 0) {
+    if (!this.on) return;
+    this.ensure(); if (!this.ctx) return;
+    try {
+      const t = this.ctx.currentTime + delay, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+      o.type = type; o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(this.ctx.destination);
+      o.start(t); o.stop(t + dur + 0.05);
+    } catch (e) {}
+  },
+  click() { this.tone(660, 0.07, 'sine', 0.07); },
+  good() { [523, 659, 784].forEach((f, i) => this.tone(f, 0.18, 'triangle', 0.13, i * 0.09)); },
+  fast() { [523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.16, 'triangle', 0.13, i * 0.07)); },
+  bad() { this.tone(330, 0.18, 'sine', 0.08); this.tone(262, 0.25, 'sine', 0.08, 0.15); },
+  duel() { [392, 392, 523].forEach((f, i) => this.tone(f, 0.14, 'square', 0.05, i * 0.12)); },
+  win() { [523, 659, 784, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.22, 'triangle', 0.13, i * 0.12)); }
+};
+document.addEventListener('pointerdown', () => Sound.ensure(), { once: true });
+
+/* ---------- stanje sesije ---------- */
+let session;
+function resetSession() {
+  session = { left: SESSION_SEC, stars: 0, correct: 0, running: false, started: false, ended: false, records: new Map() };
+  $('#starCount').textContent = 0;
+  updateTimer();
+}
+
+let gameTimers = [];
+const later = (fn, ms) => { const id = setTimeout(fn, ms); gameTimers.push(id); return id; };
+const every = (fn, ms) => { const id = setInterval(fn, ms); gameTimers.push(id); return id; };
+function clearGameTimers() { gameTimers.forEach(id => { clearTimeout(id); clearInterval(id); }); gameTimers = []; }
+
+let overlayOpen = false;
+const overlay = $('#overlay');
+function sheet(html) {
+  overlay.innerHTML = '<div class="sheet">' + html + '</div>';
+  overlay.classList.remove('hidden');
+  overlayOpen = true;
+  return overlay.firstElementChild;
+}
+function closeOverlay() { overlay.classList.add('hidden'); overlay.innerHTML = ''; overlayOpen = false; }
+
+function updateTimer() {
+  const l = Math.max(0, session.left);
+  $('#timerText').textContent = Math.floor(l / 60) + ':' + String(l % 60).padStart(2, '0');
+  $('#timerPill').classList.toggle('low', l <= 30 && session.started && !session.ended);
+}
+setInterval(() => {
+  if (!session.running || session.ended || document.hidden) return;
+  session.left--;
+  updateTimer();
+  if (session.left <= 0) endSession();
+}, 1000);
+
+/* ---------- povratne informacije ---------- */
+function say(text) { const b = $('#bubble'); if (b) b.textContent = text; }
+function pop(text) { const t = $('#toast'); t.textContent = text; t.classList.remove('show'); void t.offsetWidth; t.classList.add('show'); }
+function addStars(n) {
+  session.stars += n;
+  store.set('totalStars', store.get('totalStars', 0) + n);
+  $('#starCount').textContent = session.stars;
+  const pill = $('#starsPill'); pill.classList.remove('bump'); void pill.offsetWidth; pill.classList.add('bump');
+  const target = pill.getBoundingClientRect();
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement('span'); s.className = 'flystar'; s.textContent = '⭐';
+    document.body.appendChild(s);
+    const x0 = innerWidth / 2 - 20 + i * 30, y0 = innerHeight * 0.45;
+    if (s.animate) {
+      const a = s.animate([
+        { transform: `translate(${x0}px,${y0}px) scale(1.5)`, opacity: 1 },
+        { transform: `translate(${target.left + 8}px,${target.top}px) scale(.6)`, opacity: .7 }
+      ], { duration: 750, delay: i * 120, easing: 'cubic-bezier(.5,0,.6,1)', fill: 'both' });
+      a.onfinish = () => s.remove();
+    } else s.remove();
+  }
+}
+function reward(fast) {
+  session.correct++;
+  addStars(fast ? 2 : 1);
+  if (fast) { Sound.fast(); pop(pickA(FAST)); say('Munjevito! +2 ⭐'); }
+  else { Sound.good(); pop(pickA(GOOD)); say(pickA(GOOD) + ' +1 ⭐'); }
+}
+function flashBtn(btn, ok) { if (!btn) return; btn.classList.add(ok ? 'ok' : 'no'); later(() => btn.classList.remove('ok', 'no'), 700); }
+
+/* ---------- velike tipke s brojevima ---------- */
+function buildPad(max, onPick, container) {
+  const c = container || $('#pad');
+  c.innerHTML = '';
+  c.style.setProperty('--cols', max === 6 ? 4 : Math.min(6, max + 1));
+  for (let i = 0; i <= max; i++) {
+    const b = document.createElement('button');
+    b.className = 'num'; b.textContent = i;
+    b.onclick = () => { if (c.classList.contains('locked')) return; onPick(i, b); };
+    c.appendChild(b);
+  }
+  return c;
+}
+const lockPad = (on, c) => (c || $('#pad')).classList.toggle('locked', on);
+
+/* ---------- okvir igre ---------- */
+function gameShell(id, title, opts = {}) {
+  $('#screen').innerHTML = `<section class="game g-${id}">
+    <div class="game-title">${title}</div>
+    ${opts.top || ''}
+    <div class="mascot"><div class="owl">🦉</div><div class="bubble" id="bubble"></div></div>
+    <div class="stage ${opts.felt ? 'felt' : ''}" id="stage"></div>
+    <div class="caption" id="cap"></div>
+    ${opts.hint ? '<button class="hint" id="hint">💡 Laka petica</button>' : ''}
+    <div class="pad locked" id="pad"></div>
+  </section>`;
+}
+
+/* ---------- TRIK 1: Dvoboj „Uhvati grešku” ---------- */
+function runDuel(total, done) {
+  const a = rnd(1, total - 1), b = total - a;
+  const wrong = Math.random() < 0.75;   // obično griješi, ali ne uvijek – dijete mora provjeriti
+  let shown = b;
+  if (wrong) shown = pickA([-2, -1, 1, 2].map(d => b + d).filter(x => x >= 0 && x <= MAX && x !== b));
+  Sound.duel();
+  const sh = sheet(`
+    <div class="duel-badge">⚔️ DVOBOJ!</div>
+    <div class="mascot"><div class="owl">🦉</div><div class="bubble">${pickA(['Ovo znam napamet!', 'Sigurna sam!', 'Ovo je lako!'])}</div></div>
+    <div class="duel-eq">${a} + ${shown} = ${total}</div>
+    <div class="duel-q">Je l' da?</div>
+    <div class="row"><button class="btn green" data-a="1">✔ Točno</button><button class="btn red" data-a="0">✘ Netočno</button></div>`);
+  sh.querySelectorAll('[data-a]').forEach(btn => btn.onclick = () => {
+    const saysTrue = btn.dataset.a === '1';
+    if (!wrong && saysTrue) { session.correct++; addStars(1); Sound.good(); finish('🦉', 'Tako je! Ovaj put sam bila u pravu. +1 ⭐'); }
+    else if (!wrong) { Sound.bad(); finish('🦉', `Hihi, ovaj put je bilo točno: ${a} + ${b} = ${total}.`); }
+    else if (saysTrue) { Sound.bad(); finish('😜', `Ups, prevarila sam te! Točno je ${a} + ${b} = ${total}.`); }
+    else fixIt();
+  });
+  function finish(face, msg) {
+    sh.innerHTML = `<div class="big-emoji">${face}</div><div class="duel-msg">${msg}</div><div class="row"><button class="btn blue" id="dOk">Dalje ➜</button></div>`;
+    $('#dOk').onclick = () => { Sound.click(); closeOverlay(); done(); };
+  }
+  function fixIt() {
+    Sound.good();
+    let tries = 0;
+    sh.innerHTML = `<div class="big-emoji">😳</div><div class="duel-msg">Ulovljena sam! Ispravi me!</div>
+      <div class="duel-eq">${a} + <span class="qmark">?</span> = ${total}</div><div class="pad" id="dpad"></div>`;
+    const dp = buildPad(total <= 6 ? 6 : MAX, (v, btn) => {
+      if (v === b) {
+        flashBtn(btn, true); lockPad(true, dp); session.correct++; addStars(2); Sound.fast(); pop('Dvostruko! ⭐⭐');
+        later(() => finish('🏆', `Bravo! ${a} + ${b} = ${total}. Osvojeno +2 ⭐`), 900);
+      } else {
+        tries++; flashBtn(btn, false); Sound.bad();
+        if (tries >= 2) { lockPad(true, dp); later(() => finish('🦉', `Točno je ${b}: ${a} + ${b} = ${total}. Idući put!`), 700); }
+      }
+    }, $('#dpad'));
+  }
+}
+
+/* ---------- TRIK 2: „Laka petica” (okvir od 10 = dvije ruke) ---------- */
+function showFrame(cells, lines, onClose) {
+  Sound.tone(880, 0.12, 'sine', 0.07);
+  const row = from => cells.slice(from, from + 5).map((c, i) => `<div class="cell ${c}" style="animation-delay:${(from + i) * 70}ms"></div>`).join('');
+  const sh = sheet(`<div class="lp-title">💡 Laka petica</div>
+    <div class="frame"><div class="hand-label">🖐 puna ruka = 5</div><div class="frow hand">${row(0)}</div><div class="frow">${row(5)}</div></div>
+    ${lines.filter(Boolean).map(l => `<div class="lp-line">${l}</div>`).join('')}
+    <div class="row"><button class="btn blue" id="lpOk">Shvaćam! 👍</button></div>`);
+  sh.querySelector('#lpOk').onclick = () => { Sound.click(); closeOverlay(); if (onClose) onClose(); };
+}
+const cellsOf = parts => { const c = []; parts.forEach(([n, cls]) => { for (let i = 0; i < n; i++) c.push(cls); }); while (c.length < 10) c.push(c.length < MAX ? '' : 'off'); return c.slice(0, 10); };
+const handText = n => n > 5 ? `${n} = 🖐 5 i još ${n - 5}` : (n === 5 ? '5 = točno jedna puna ruka' : '');
+
+/* =========================================================
+   TJEDAN 1 – Skrivalica do 6
+   ========================================================= */
+function startW1() {
+  gameShell('w1', '🙈 Skrivalica do 6', { top: '<div class="speed"><i id="speedBar"></i></div>' });
+  const OBJ = ['⭐', '🍓', '🐞', '🎈', '🍪', '🌼', '🐥'];
+  const stage = $('#stage');
+  let k = 0, lastK = -1, t0 = 0, taskNo = 0;
+  buildPad(6, pick);
+
+  function speed(run) {
+    const bar = $('#speedBar'); if (!bar) return;
+    if (run) { bar.style.transition = 'none'; bar.style.width = '100%'; void bar.offsetWidth; bar.style.transition = 'width 3s linear'; bar.style.width = '0%'; }
+    else { const w = getComputedStyle(bar).width; bar.style.transition = 'none'; bar.style.width = w; }
+  }
+  function next() {
+    taskNo++;
+    $('#cap').textContent = '';
+    if (taskNo > 2 && Math.random() < DUEL_P) { lockPad(true); runDuel(6, next); return; }
+    do { k = rnd(0, 6); } while (k === lastK);
+    lastK = k;
+    const o = pickA(OBJ);
+    let slots = '';
+    for (let i = 0; i < 7; i++) slots += `<div class="slot" data-i="${i}">${i < 6 ? `<span class="obj">${o}</span>` : ''}</div>`;
+    const start = k === 0 ? 6 : 6 - k, w = k === 0 ? 1 : k;
+    stage.innerHTML = `<div class="table"><div class="slots">${slots}</div>
+      <div class="cup" id="cup" style="left:calc(${start} * 100% / 7);width:calc(${w} * 100% / 7)"><div class="cup-body"></div></div></div>`;
+    lockPad(true);
+    const bar = $('#speedBar'); bar.style.transition = 'none'; bar.style.width = '100%';
+    say(pickA(['Pogledaj dobro – ima ih 6!', 'Pazi sad! Ima ih 6.', 'Spremni? Ima ih 6.']));
+    later(() => { $('#cup').classList.add('down'); Sound.tone(300, 0.12, 'triangle', 0.08); }, 1100);
+    later(() => { lockPad(false); t0 = now(); speed(true); say('Koliko ih se skriva pod čašom?'); }, 1650);
+  }
+  function reveal() {
+    $('#cup').classList.remove('down'); $('#cup').classList.add('up');
+    stage.querySelectorAll('.slot').forEach(s => { if (+s.dataset.i >= 6 - k && +s.dataset.i < 6) s.classList.add('reveal'); });
+    $('#cap').textContent = `${6 - k} vani + ${k} ispod = 6`;
+  }
+  function pick(v, btn) {
+    lockPad(true); speed(false);
+    if (v === k) { flashBtn(btn, true); reward(now() - t0 < 3000); reveal(); later(next, 1700); }
+    else { flashBtn(btn, false); Sound.bad(); say(`Skoro! Ispod čaše ih je ${k}.`); reveal(); later(next, 2800); }
+  }
+  next();
+}
+
+/* =========================================================
+   TJEDAN 2 – Kutija za jaja (parovi do 10) + štoperica
+   ========================================================= */
+function startW2() {
+  const bestTxt = () => { const b = store.get('w2best', null); return b === null ? '–' : fmtS(b) + ' s'; };
+  gameShell('w2', '🥚 Kutija za jaja', {
+    hint: true,
+    top: `<div class="stats"><span>📦 <b id="w2c">0</b>/${MAX}</span><span>⏱ <b id="w2t">0,0</b> s</span><span>🏆 <b id="w2b">${bestTxt()}</b></span></div>`
+  });
+  const stage = $('#stage'), hintBtn = $('#hint');
+  let count = 0, elapsed = 0, active = false, lastTs = now(), filled = 0, answer = 0, t0 = 0, tries = 0, hinted = false, lastFilled = -1, hintT = null, sinceDuel = 0;
+  buildPad(MAX, pick);
+
+  every(() => {
+    const n = now();
+    if (active && !overlayOpen) elapsed += n - lastTs;
+    lastTs = n;
+    const t = $('#w2t'); if (t) t.textContent = fmtS(elapsed);
+  }, 100);
+
+  hintBtn.onclick = () => { if (!active) return; Sound.click(); hinted = true; hintBtn.classList.remove('pulse'); frame(); };
+  function frame() {
+    if (answer >= filled) showFrame(cellsOf([[answer, 'q'], [filled, 'a']]), ['Prazne rupe složi u ruku:', answer > 5 ? '🖐 5 praznih i još malo…' : 'Koliko je upitnika?']);
+    else showFrame(cellsOf([[filled, 'a'], [answer, 'q']]), [(handText(filled) || filled) + ' punih', `Koliko fali do ${MAX}?`]);
+  }
+
+  say('Koliko je rupa prazno? Što brže!');
+  stage.innerHTML = `<div class="intro"><div class="intro-emoji">🥚🏁</div><div class="intro-text">Riješi ${MAX} kutija što brže<br>i obori svoj rekord!</div><button class="btn green big" id="go">Kreni! 🏁</button></div>`;
+  $('#go').onclick = () => { Sound.click(); next(); };
+
+  function next() {
+    clearTimeout(hintT); hintBtn.classList.remove('pulse');
+    $('#cap').textContent = '';
+    sinceDuel++;
+    if (count > 0 && sinceDuel > 2 && Math.random() < DUEL_P) { active = false; sinceDuel = 0; lockPad(true); runDuel(MAX, next); return; }
+    do { filled = rnd(1, MAX - 1); } while (filled === lastFilled);
+    lastFilled = filled; answer = MAX - filled; tries = 0; hinted = false;
+    const ordered = Math.random() < 0.65;
+    const pos = new Set(ordered ? [...Array(filled).keys()] : shuffle([...Array(MAX).keys()]).slice(0, filled));
+    const item = pickA(['🌰', '🥚', '🎾']);
+    stage.innerHTML = `<div class="carton" style="grid-template-columns:repeat(${MAX === 10 ? 5 : 3},minmax(0,1fr));max-width:${MAX === 10 ? 440 : 300}px">${[...Array(MAX).keys()].map(i => `<div class="hole">${pos.has(i) ? `<span class="egg" style="animation-delay:${i * 25}ms">${item}</span>` : ''}</div>`).join('')}</div>`;
+    say('Koliko je rupa prazno?');
+    lockPad(false); active = true; lastTs = now(); t0 = now();
+    hintT = setTimeout(() => hintBtn.classList.add('pulse'), 7000); gameTimers.push(hintT);
+  }
+  function pick(v, btn) {
+    if (!active) return;
+    if (v === answer) {
+      active = false; lockPad(true); flashBtn(btn, true); clearTimeout(hintT); hintBtn.classList.remove('pulse');
+      reward(tries === 0 && !hinted && now() - t0 < 3000);
+      $('#cap').textContent = `${filled} + ${answer} = ${MAX}`;
+      count++; $('#w2c').textContent = count;
+      if (count >= MAX) later(finish, 900); else later(next, 800);
+    } else {
+      tries++; flashBtn(btn, false); Sound.bad();
+      say('Skoro, pogledaj Laku peticu!');
+      later(frame, 450);
+    }
+  }
+  function finish() {
+    const t = elapsed, prev = store.get('w2best', null), isRec = prev === null || t < prev;
+    if (isRec) { store.set('w2best', t); session.records.set('w2', `🥚 Kutija za jaja: ${fmtS(t)} s`); $('#w2b').textContent = bestTxt(); }
+    Sound.win();
+    sheet(`<div class="big-emoji">${isRec ? '🏆' : '🎉'}</div>
+      <div class="res-title">${isRec ? (prev === null ? 'Prvi rekord!' : 'NOVI REKORD!') : 'Gotovo!'}</div>
+      <div class="res-line">${MAX} kutija za <b>${fmtS(t)} s</b></div>
+      ${isRec ? (prev !== null ? `<div class="res-sub">Stari rekord bio je ${fmtS(prev)} s.</div>` : '') : `<div class="res-sub">Rekord: ${fmtS(prev)} s – možeš ga oboriti!</div>`}
+      <div class="row"><button class="btn green" id="again">Još jednom 🔁</button></div>`);
+    $('#again').onclick = () => { Sound.click(); closeOverlay(); count = 0; elapsed = 0; $('#w2c').textContent = 0; next(); };
+  }
+}
+
+/* =========================================================
+   TJEDAN 3 – Kućica brojeva (trojke)
+   ========================================================= */
+function startW3() {
+  gameShell('w3', '🏠 Kućica brojeva', { hint: true });
+  const stage = $('#stage'), hintBtn = $('#hint');
+  let T = 0, vals = {}, hidden = 'top', correct = 0, lastTop = false, t0 = 0, tries = 0, hinted = false, active = false, taskNo = 0, hintT = null;
+  buildPad(MAX, pick);
+  hintBtn.onclick = () => { if (!active) return; Sound.click(); hinted = true; hintBtn.classList.remove('pulse'); frame(); };
+
+  function svg(hid, fill) {
+    const pos = { top: [160, 70], left: [70, 222], right: [250, 222] };
+    const col = { top: '#FF8A3D', left: '#3E8EDE', right: '#2FB673' };
+    return `<svg viewBox="0 0 320 290" class="tri" role="img" aria-label="Kućica brojeva">
+      <path d="M160 34 L34 256 L286 256 Z" fill="#FFF1DA" stroke="#E9C9A0" stroke-width="14" stroke-linejoin="round"/>
+      <text x="160" y="236" text-anchor="middle" font-size="40" font-weight="700" fill="#C9A77E">+</text>
+      ${['top', 'left', 'right'].map(k => {
+        const [x, y] = pos[k], h = k === hid;
+        return `<g class="node ${h ? 'hid' : ''} ${k === fill ? 'fill' : ''}">
+          <circle cx="${x}" cy="${y}" r="46" fill="${h ? '#F3EEFF' : col[k]}" stroke="${h ? '#8E6CE0' : '#fff'}" stroke-width="6" ${h ? 'stroke-dasharray="12 6"' : ''}/>
+          <text x="${x}" y="${y + 16}" text-anchor="middle" font-size="46" font-weight="700" fill="${h ? '#8E6CE0' : '#fff'}" font-family="Fredoka, system-ui, sans-serif">${h ? '?' : vals[k]}</text></g>`;
+      }).join('')}
+    </svg>`;
+  }
+  function frame() {
+    if (hidden === 'top') showFrame(cellsOf([[vals.left, 'b'], [vals.right, 'a']]), [`${vals.left} i ${vals.right} zajedno`, T > 5 ? '🖐 Puna ruka i još…' : '']);
+    else { const known = hidden === 'left' ? vals.right : vals.left; showFrame(cellsOf([[known, 'a'], [T - known, 'q']]), [`Imamo ${known}.`, `Koliko fali do ${T}?`]); }
+  }
+  function next() {
+    taskNo++;
+    clearTimeout(hintT); hintBtn.classList.remove('pulse');
+    $('#cap').textContent = '';
+    if (taskNo > 2 && Math.random() < DUEL_P) { active = false; lockPad(true); runDuel(rnd(MAX === 10 ? 5 : 3, MAX), next); return; }
+    T = MAX === 10 ? (Math.random() < 0.4 ? 10 : rnd(5, 9)) : rnd(3, MAX);
+    const a = rnd(1, T - 1);
+    vals = { top: T, left: a, right: T - a };
+    const top = lastTop ? false : Math.random() < 0.55;   // izmjena: zbrajanje ↔ oduzimanje
+    lastTop = top;
+    hidden = top ? 'top' : pickA(['left', 'right']);
+    correct = vals[hidden];
+    stage.innerHTML = svg(hidden);
+    say(top ? 'Koliko su ova dva prijatelja zajedno?' : `Koji broj fali da kućica bude ${T}?`);
+    tries = 0; hinted = false; active = true; t0 = now(); lockPad(false);
+    hintT = setTimeout(() => hintBtn.classList.add('pulse'), 7000); gameTimers.push(hintT);
+  }
+  function pick(v, btn) {
+    if (!active) return;
+    if (v === correct) {
+      active = false; lockPad(true); flashBtn(btn, true); clearTimeout(hintT); hintBtn.classList.remove('pulse');
+      reward(tries === 0 && !hinted && now() - t0 < 4000);
+      stage.innerHTML = svg(null, hidden);
+      const { left: a, right: b } = vals;
+      $('#cap').textContent = hidden === 'top' ? `${a} + ${b} = ${T}  •  ${T} − ${b} = ${a}` : `${T} − ${hidden === 'left' ? b : a} = ${correct}  •  ${a} + ${b} = ${T}`;
+      later(next, 2000);
+    } else {
+      tries++; flashBtn(btn, false); Sound.bad();
+      if (T >= 6) { say('Skoro, pogledaj Laku peticu!'); later(frame, 450); }
+      else say('Skoro! Probaj opet.');
+    }
+  }
+  next();
+}
+
+/* =========================================================
+   TJEDAN 4 – Rat kartama do 10
+   ========================================================= */
+function startW4() {
+  const ROUND = 60000;
+  const best = () => store.get('w4best', 0);
+  gameShell('w4', `🃏 Rat kartama do ${MAX}`, {
+    felt: true,
+    top: `<div class="stats"><span>🃏 <b id="w4p">0</b> parova</span><span>⏳ <b id="w4t">60</b> s</span><span>🏆 <b id="w4b">${best()}</b></span></div>`
+  });
+  $('#pad').remove();
+  const stage = $('#stage');
+  let cards = [], pairs = 0, left = ROUND, active = false, busy = false, sel = null, lastTs = now(), lastPair = 0, lastHelp = -99999;
+  const SUITS = ['♥', '♦', '♣', '♠'];
+
+  every(() => {
+    const n = now();
+    if (active && !overlayOpen) {
+      left -= n - lastTs;
+      if (left <= 0) { left = 0; active = false; later(roundEnd, 100); }
+      const t = $('#w4t'); if (t) t.textContent = Math.ceil(left / 1000);
+    }
+    lastTs = n;
+  }, 100);
+
+  const hasPair = v => { for (let i = 0; i < v.length; i++) for (let j = i + 1; j < v.length; j++) if (v[i] + v[j] === MAX) return true; return false; };
+  function fill(idx) {
+    idx.forEach(i => cards[i] = rnd(1, MAX - 1));
+    if (!hasPair(cards)) {   // uvijek osiguraj barem jedan par za 10
+      const r = pickA(idx), others = [...cards.keys()].filter(i => i !== r);
+      cards[r] = MAX - cards[pickA(others)];
+    }
+  }
+  function render(fresh = []) {
+    stage.innerHTML = `<div class="cards">${cards.map((v, i) => {
+      const s = SUITS[(v + i) % 4], red = s === '♥' || s === '♦';
+      return `<button class="pcard ${fresh.includes(i) ? 'new' : ''}" data-i="${i}" style="color:${red ? '#D63A5E' : '#3A2E39'}"><span class="s">${s}</span>${v}<span class="s s2">${s}</span></button>`;
+    }).join('')}</div>`;
+    stage.querySelectorAll('.pcard').forEach(b => b.onclick = () => tap(+b.dataset.i, b));
+  }
+  function tap(i, el) {
+    if (!active || busy) return;
+    Sound.click();
+    if (sel === null) { sel = i; el.classList.add('sel'); return; }
+    if (sel === i) { el.classList.remove('sel'); sel = null; return; }
+    const j = sel, a = cards[j], b = cards[i], elA = stage.querySelector(`[data-i="${j}"]`);
+    sel = null; el.classList.add('sel'); busy = true;
+    if (a + b === MAX) {
+      pairs++; $('#w4p').textContent = pairs;
+      const t = now(); reward(t - lastPair < 4000); lastPair = t;
+      $('#cap').textContent = `${a} + ${b} = ${MAX}`;
+      elA.classList.add('got'); el.classList.add('got');
+      later(() => {
+        fill([i, j]); render([i, j]); busy = false;
+        if (Math.random() < DUEL_P) runDuel(MAX, () => {});
+      }, 450);
+    } else {
+      Sound.bad();
+      elA.classList.add('bad'); el.classList.add('bad');
+      say(`${a} + ${b} = ${a + b}. Trebamo ${MAX}!`);
+      later(() => {
+        elA.classList.remove('bad', 'sel'); el.classList.remove('bad', 'sel'); busy = false;
+        const v = Math.max(a, b);
+        if (v >= 6 && now() - lastHelp > 15000) {   // Laka petica, najviše jednom u 15 s
+          lastHelp = now();
+          showFrame(cellsOf([[v, 'a'], [MAX - v, 'q']]), [handText(v), `Do ${MAX} fali ${MAX - v}. Potraži kartu ${MAX - v}!`]);
+        }
+      }, 650);
+    }
+  }
+  function start() {
+    pairs = 0; left = ROUND; sel = null; busy = false; lastPair = now();
+    $('#w4p').textContent = 0; $('#w4t').textContent = 60; $('#cap').textContent = '';
+    cards = [0, 0, 0, 0, 0, 0]; fill([0, 1, 2, 3, 4, 5]); render([0, 1, 2, 3, 4, 5]);
+    say(`Tapni dvije karte koje zajedno čine ${MAX}!`);
+    active = true; lastTs = now();
+  }
+  function roundEnd() {
+    if (!session.running) return;
+    const prev = best(), isRec = pairs > prev;
+    if (isRec) { store.set('w4best', pairs); session.records.set('w4', `🃏 Rat kartama: ${pairs} ${plural(pairs, 'par', 'para', 'parova')} u minuti`); $('#w4b').textContent = pairs; }
+    Sound.win();
+    sheet(`<div class="big-emoji">${isRec ? '🏆' : '🎉'}</div>
+      <div class="res-title">${isRec ? 'NOVI REKORD!' : 'Vrijeme!'}</div>
+      <div class="res-line">Skupljeno: <b>${pairs} ${plural(pairs, 'par', 'para', 'parova')}</b></div>
+      <div class="res-sub">${isRec ? (prev ? `Stari rekord: ${prev}` : 'Ovo je tvoj prvi rekord!') : `Rekord: ${prev} – možeš ga oboriti!`}</div>
+      <div class="row"><button class="btn green" id="again">Još jednom 🔁</button></div>`);
+    $('#again').onclick = () => { Sound.click(); closeOverlay(); start(); };
+  }
+
+  say(`Nađi parove koji čine ${MAX}!`);
+  stage.innerHTML = `<div class="intro"><div class="intro-emoji">🃏⚡</div><div class="intro-text">Tapni dvije karte koje zajedno čine ${MAX}.<br>Imaš 60 sekundi!</div><button class="btn orange big" id="go">Kreni! 🏁</button></div>`;
+  $('#go').onclick = () => { Sound.click(); start(); };
+}
+
+/* =========================================================
+   TJEDAN 5 – Munjeviti računi (automatizacija + i − do 10)
+   Svaki zadatak se prati: 3 munjevita točna odgovora zaredom = „naučeno”.
+   Zadaci s greškom vraćaju se nakon 2 zadatka i dolaze češće.
+   ========================================================= */
+function startW5() {
+  const ROUND = 20, FAST_MS = 3000, MASTER = 3;
+  const ALL = [];
+  for (let a = 1; a <= 9; a++) for (let b = 1; a + b <= 10; b++) ALL.push(a + '+' + b);
+  for (let c = 2; c <= 10; c++) for (let d = 1; d < c; d++) ALL.push(c + '-' + d);
+  let LIMIT = MAX === 10 ? store.get('w5lim', 6) : MAX, FACTS = [];   // raspon: do 6 (početak) ili do 10
+  const parse = k => { const op = k.includes('+') ? '+' : '-', [x, y] = k.split(op).map(Number); return { x, y, op, ans: op === '+' ? x + y : x - y, size: op === '+' ? x + y : x }; };
+  const mem = store.get('w5mem', {});
+  const m = k => mem[k] || (mem[k] = { s: 0, w: 0, n: 0 });
+  const mastered = k => mem[k] && mem[k].s >= MASTER;
+  const masteredCount = () => FACTS.filter(mastered).length;
+  const factsFor = l => ALL.filter(k => parse(k).size <= l);
+  FACTS = factsFor(LIMIT);
+
+  gameShell('w5', '⚡ Munjeviti računi', {
+    top: `<div class="stats"><span>📝 <b id="w5n">0</b>/${ROUND}</span><span>🔥 <b id="w5s">0</b></span><span>🧠 <b id="w5m">0</b>/<span id="w5tot">${FACTS.length}</span></span></div>
+          <div class="prog" aria-label="Naučeni zadaci"><i id="w5bar"></i></div><div class="speed"><i id="speedBar"></i></div>`
+  });
+  const stage = $('#stage');
+  let cur = null, last = '', t0 = 0, tries = 0, active = false, taskNo = 0, done = 0, streak = 0, roundFast = 0, roundOk = 0, newlyMastered = 0, bestStreakRound = 0;
+  let retry = [];
+  buildPad(LIMIT, pick);
+
+  function setLimit(l) {
+    LIMIT = l; store.set('w5lim', l); FACTS = factsFor(l); retry = [];
+    buildPad(l, pick); lockPad(true); paint();
+    document.querySelectorAll('[data-lim]').forEach(b => b.classList.toggle('orange', +b.dataset.lim === l));
+    $('#limTxt').textContent = l;
+  }
+  function paint() {
+    $('#w5tot').textContent = FACTS.length;
+    const mc = masteredCount();
+    $('#w5m').textContent = mc; $('#w5bar').style.width = (mc / FACTS.length * 100) + '%';
+    $('#w5n').textContent = done; $('#w5s').textContent = streak;
+  }
+  function speed(run) {
+    const bar = $('#speedBar'); if (!bar) return;
+    if (run) { bar.style.transition = 'none'; bar.style.width = '100%'; void bar.offsetWidth; bar.style.transition = `width ${FAST_MS / 1000}s linear`; bar.style.width = '0%'; }
+    else { const w = getComputedStyle(bar).width; bar.style.transition = 'none'; bar.style.width = w; }
+  }
+  function chooseFact() {
+    const due = retry.findIndex(r => r.due <= taskNo && r.k !== last);
+    if (due >= 0) return retry.splice(due, 1)[0].k;
+    const pool = FACTS.filter(k => k !== last);
+    const weak = pool.filter(k => mem[k] && mem[k].n > 0 && !mastered(k));
+    const unseen = pool.filter(k => !mem[k] || mem[k].n === 0).sort((p, q) => parse(p).size - parse(q).size || (parse(p).op === '+' ? -1 : 1));
+    const known = pool.filter(mastered);
+    const r = Math.random();
+    if (weak.length && (r < 0.55 || !unseen.length)) {          // slabiji zadaci češće, po broju grešaka
+      const bag = []; weak.forEach(k => { for (let i = 0; i <= Math.min(3, mem[k].w); i++) bag.push(k); });
+      return pickA(bag);
+    }
+    if (unseen.length && (r < 0.9 || !known.length)) return pickA(unseen.slice(0, 6)); // novi, od lakših prema težima
+    if (known.length) return pickA(known);                       // povremeno ponavljanje naučenog
+    return pickA(pool);
+  }
+  function next() {
+    if (done >= ROUND) return finish();
+    taskNo++;
+    $('#cap').textContent = '';
+    if (taskNo > 3 && Math.random() < DUEL_P) { active = false; lockPad(true); speed(false); runDuel(rnd(MAX === 10 ? 5 : 3, MAX), next); return; }
+    const k = chooseFact(); last = k; cur = { k, ...parse(k) };
+    m(k).n++;
+    tries = 0;
+    stage.innerHTML = `<div class="drill-eq">${cur.x} ${cur.op === '+' ? '+' : '−'} ${cur.y} = <span class="qmark">?</span></div>`;
+    say(pickA(['Brzo!', 'Koliko je?', 'Ajmo!', 'Munjevito!']));
+    active = true; lockPad(false); t0 = now(); speed(true);
+  }
+  function frame() {
+    if (cur.op === '+') showFrame(cellsOf([[cur.x, 'a'], [cur.y, 'b']]), [`${cur.x} + ${cur.y}`, cur.ans > 5 ? '🖐 Puna ruka i još…' : 'Koliko ih je zajedno?']);
+    else showFrame(cellsOf([[cur.x - cur.y, 'a'], [cur.y, 'x']]), [`Imamo ${cur.x}, a ${cur.y} odlazi ✕`, 'Koliko ostaje?']);
+  }
+  function pick(v, btn) {
+    if (!active) return;
+    const st = m(cur.k);
+    if (v === cur.ans) {
+      active = false; lockPad(true); speed(false); flashBtn(btn, true);
+      const fast = tries === 0 && now() - t0 < FAST_MS;
+      const wasMastered = st.s >= MASTER;
+      if (fast) { st.s++; streak++; roundFast++; } else { streak = 0; }
+      if (tries === 0) roundOk++;
+      bestStreakRound = Math.max(bestStreakRound, streak);
+      reward(fast);
+      if (!wasMastered && st.s >= MASTER) { newlyMastered++; later(() => { pop('Naučeno! 🧠'); say(`${cur.x} ${cur.op === '+' ? '+' : '−'} ${cur.y} sad znaš napamet! 🧠`); }, 700); }
+      $('#cap').textContent = `${cur.x} ${cur.op === '+' ? '+' : '−'} ${cur.y} = ${cur.ans}`;
+      store.set('w5mem', mem);
+      done++; paint();
+      later(next, fast ? 900 : 1300);
+    } else {
+      tries++; flashBtn(btn, false); Sound.bad(); speed(false);
+      st.s = 0; st.w++; streak = 0; paint();
+      if (tries === 1) retry.push({ k: cur.k, due: taskNo + 2 });   // vrati ga uskoro
+      store.set('w5mem', mem);
+      say('Skoro, pogledaj Laku peticu!');
+      later(frame, 450);
+    }
+  }
+  function finish() {
+    active = false; lockPad(true);
+    const prev = store.get('w5best', 0), isRec = bestStreakRound > prev;
+    if (isRec) { store.set('w5best', bestStreakRound); session.records.set('w5', `⚡ Munjeviti računi: ${bestStreakRound} munjevitih zaredom`); }
+    Sound.win();
+    sheet(`<div class="big-emoji">${isRec ? '🏆' : '🎉'}</div>
+      <div class="res-title">${isRec ? 'NOVI REKORD!' : 'Runda gotova!'}</div>
+      <div class="res-line">Točno iz prve: <b>${roundOk}/${ROUND}</b></div>
+      <div class="res-line">Munjevito: <b>${roundFast}</b> ⚡</div>
+      <div class="res-line">Novo naučeno: <b>${newlyMastered}</b> 🧠</div>
+      <div class="res-sub">Najduži niz: ${bestStreakRound} 🔥 ${isRec ? '' : `(rekord ${prev})`}<br>Ukupno naučeno: ${masteredCount()} od ${FACTS.length}</div>
+      <div class="row"><button class="btn green" id="again">Još jednom 🔁</button></div>`);
+    $('#again').onclick = () => { Sound.click(); closeOverlay(); done = 0; streak = 0; roundFast = 0; roundOk = 0; newlyMastered = 0; bestStreakRound = 0; paint(); next(); };
+  }
+
+  paint();
+  say('Riješi 20 računa što brže!');
+  stage.innerHTML = `<div class="intro"><div class="intro-emoji">⚡🧠</div><div class="intro-text">Zbrajanje i oduzimanje do <span id="limTxt">${LIMIT}</span>.<br>Odgovori prije nego traka nestane!</div>
+    ${MAX === 10 ? '<div class="row" style="margin-top:0"><button class="btn blue" data-lim="6">Do 6</button><button class="btn blue" data-lim="10">Do 10</button></div>' : ''}
+    <div class="res-sub" id="ready"></div>
+    <button class="btn green big" id="go">Kreni! 🏁</button></div>`;
+  document.querySelectorAll('[data-lim]').forEach(b => b.onclick = () => { Sound.click(); setLimit(+b.dataset.lim); });
+  setLimit(LIMIT);
+  const six = factsFor(6), sixDone = six.filter(mastered).length;
+  if (MAX === 10 && LIMIT === 6 && sixDone >= six.length * 0.8) $('#ready').textContent = 'Do 6 ide napamet! Spremni za „Do 10” 🎉';
+  $('#go').onclick = () => { Sound.click(); next(); };
+}
+
+/* ---------- izbornik ---------- */
+const GAMES = [
+  { id: 'w1', week: 1, em: '🙈', t: 'Skrivalica do 6', g: 'Koliko se skriva ispod čaše?', cls: 'c1', start: startW1 },
+  { id: 'w2', week: 2, em: '🥚', t: 'Kutija za jaja', g: `Koliko je rupa prazno? Parovi do ${MAX}.`, cls: 'c2', start: startW2 },
+  { id: 'w3', week: 3, em: '🏠', t: 'Kućica brojeva', g: 'Tri prijatelja: koji broj fali?', cls: 'c3', start: startW3 },
+  { id: 'w4', week: 4, em: '🃏', t: 'Rat kartama', g: `Nađi dvije karte za ${MAX}!`, cls: 'c4', start: startW4 },
+  { id: 'w5', week: 5, em: '⚡', t: 'Munjeviti računi', g: MAX === 10 ? 'Zbrajanje i oduzimanje do 6, pa do 10 – dok ne ide napamet.' : `Zbrajanje i oduzimanje do ${MAX} – dok ne ide napamet.`, cls: 'c5 wide', start: startW5 }
+];
+function recommendedWeek() {
+  const first = store.get('firstDay', null);
+  if (!first) return 1;
+  const d = Math.floor((new Date(todayStr() + 'T00:00:00') - new Date(first + 'T00:00:00')) / 86400000);
+  return Math.min(5, Math.floor(d / 7) + 1);
+}
+function markDay() {
+  const t = todayStr();
+  if (!store.get('firstDay', null)) store.set('firstDay', t);
+  const days = store.get('days', []);
+  if (!days.includes(t)) { days.push(t); store.set('days', days); }
+}
+
+function leaveGame() { clearGameTimers(); closeOverlay(); }
+
+function showMenu() {
+  leaveGame();
+  if (session.ended) resetSession();
+  session.running = false;
+  $('#homeBtn').classList.add('invisible');
+  $('#endBtn').classList.toggle('invisible', !session.started);
+  const rec = recommendedWeek(), days = store.get('days', []).length, total = store.get('totalStars', 0);
+  $('#screen').innerHTML = `
+    <div class="hello"><div class="owl">🦉</div><div><h1>Bok! Ja sam sova Brojka.</h1><p>Odaberi igru i krenimo! Sve je do 6.</p></div></div>
+    ${days ? `<div class="menu-stats"><span class="pill">📅 ${days} ${plural(days, 'dan', 'dana', 'dana')} igre</span><span class="pill">⭐ ${total} ukupno</span></div>` : ''}
+    <div class="weeks">${GAMES.map(g => `
+      <button class="wcard ${g.cls}" data-id="${g.id}">
+        ${g.week === rec ? '<span class="rec">Danas ⭐</span>' : ''}
+        <span class="badge">${g.week}. tjedan</span>
+        <span class="em">${g.em}</span>
+        <span class="t">${g.t}</span>
+        <span class="g">${g.g}</span>
+      </button>`).join('')}</div>
+    <div class="parent"><b>Za roditelje:</b> 5 minuta igre dnevno. Svaki tjedan jedna igra (oznaka „Danas” prati raspored od prvog dana igre), ali sve su otključane. Tajmer kreće kad dijete odabere igru i staje u izborniku. <b>Munjeviti računi</b> pamte koje račune dijete zna napamet (3 brza točna odgovora zaredom) i češće vraćaju one u kojima griješi.</div>`;
+  document.querySelectorAll('.wcard').forEach(b => b.onclick = () => startGame(b.dataset.id));
+}
+function startGame(id) {
+  Sound.ensure(); Sound.click();
+  leaveGame();
+  if (session.ended) resetSession();
+  if (!session.started) { session.started = true; markDay(); }
+  session.running = true;
+  $('#homeBtn').classList.remove('invisible');
+  $('#endBtn').classList.remove('invisible');
+  updateTimer();
+  GAMES.find(g => g.id === id).start();
+}
+
+/* ---------- kraj dnevne igre ---------- */
+function endSession() {
+  if (session.ended) return;
+  session.ended = true; session.running = false;
+  leaveGame(); updateTimer();
+  Sound.win();
+  $('#homeBtn').classList.remove('invisible');
+  $('#endBtn').classList.add('invisible');
+  const n = session.stars, recs = [...session.records.values()];
+  const msg = n >= 25 ? 'Fantastično! Danas ti je mozak bio munjevit! Vidimo se sutra.'
+    : n >= 10 ? 'Super igra! Svaki dan sve brže. Vidimo se sutra!'
+    : 'Bravo za danas! Sutra opet 5 minuta igre.';
+  $('#screen').innerHTML = `<section class="end">
+    <div class="trophy">${recs.length ? '🏆' : '🌟'}</div>
+    <h1>${session.left <= 0 ? 'Vrijeme je isteklo!' : 'Kraj igre za danas!'}</h1>
+    <div class="end-stars">⭐ ${n} <small>${plural(n, 'zvjezdica', 'zvjezdice', 'zvjezdica')}</small></div>
+    <div class="end-sub">Točnih odgovora: ${session.correct}</div>
+    ${recs.length ? `<div class="records"><div class="rec-title">🎉 Oboren rekord!</div>${recs.map(r => `<div class="rec">${r}</div>`).join('')}</div>` : ''}
+    <div class="mascot"><div class="owl">🦉</div><div class="bubble">${msg}</div></div>
+    <button class="btn green big" id="backMenu">Natrag na izbornik</button>
+  </section>`;
+  $('#backMenu').onclick = () => { Sound.click(); showMenu(); };
+  confetti();
+}
+function confetti() {
+  const set = ['⭐', '🎉', '✨', '🌟', '🎈'];
+  for (let i = 0; i < 26; i++) {
+    const c = document.createElement('span');
+    c.className = 'confetti'; c.textContent = pickA(set);
+    c.style.left = Math.random() * 100 + 'vw';
+    c.style.animationDuration = (2.2 + Math.random() * 2) + 's';
+    c.style.animationDelay = Math.random() * 0.8 + 's';
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 5200);
+  }
+}
+
+/* ---------- gumbi u gornjoj traci ---------- */
+function paintSound() { $('#soundBtn').textContent = Sound.on ? '🔊' : '🔇'; }
+$('#soundBtn').onclick = () => { Sound.on = !Sound.on; store.set('sound', Sound.on); paintSound(); Sound.click(); };
+$('#homeBtn').onclick = () => { Sound.click(); showMenu(); };
+$('#endBtn').onclick = () => { Sound.click(); endSession(); };
+
+resetSession();
+paintSound();
+showMenu();
+}
+</script>
+</body>
+</html>
