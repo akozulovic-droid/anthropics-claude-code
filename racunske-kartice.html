@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Računske kartice do 6</title>
+<meta name="claude:search" content="Interaktivne računske kartice na hrvatskom za prvašiće, brojevi do 6, kao u školskoj radnoj bilježnici: koliko ih je, više i manje 1 na brojevnoj crti, rastavljanje broja (japanska trešnja), zbrajanje, oduzimanje, broj nula, uspoređivanje i broj koji nedostaje. Kartice idu od slike preko točkica do samih brojeva, a brzi krug s japanskim računskim karticama vježba automatizaciju. Velike tipke, sova maskota, topla vesela grafika za tablet i mobitel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#FFF4E2;--ink:#3A2E39;--muted:#7C6B73;--orange:#FF8A3D;--yellow:#FFC93C;--green:#2FB673;--blue:#3E8EDE;--pink:#F2577C;--purple:#8E6CE0;--shadow:0 6px 0 rgba(58,46,57,.12)}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+body{font-family:"Fredoka",ui-rounded,"Segoe UI Rounded","Segoe UI",system-ui,sans-serif;font-weight:600;background:var(--bg);color:var(--ink);-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none;overflow-x:clip}
+button{font-family:inherit;cursor:pointer;border:none}
+button:focus-visible{outline:4px solid var(--purple);outline-offset:3px}
+#app{max-width:720px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:calc(8px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;gap:8px;padding:4px 0 10px}
+.ib{width:48px;height:48px;flex:none;border-radius:16px;background:#fff;font-size:24px;box-shadow:var(--shadow)}
+.pill{background:#fff;border-radius:999px;padding:8px 14px;font-size:19px;box-shadow:var(--shadow);white-space:nowrap}
+.grow{flex:1}
+.ib:active,.btn:active,.num:active,.lvl:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.15)}
+
+/* početni zaslon */
+.hello{display:flex;align-items:center;gap:12px;margin:4px 0 12px}
+.owl{font-size:52px;line-height:1;flex:none;animation:bob 2.4s ease-in-out infinite}
+.hello h1{font-size:clamp(26px,7vw,38px);line-height:1.05}
+.hello p{color:var(--muted);font-size:16px;font-weight:500;margin-top:4px}
+.range{display:flex;gap:8px;align-items:center;margin:0 0 12px;font-size:17px;color:var(--muted)}
+.chip{padding:8px 16px;border-radius:999px;background:#fff;font-size:18px;font-weight:700;color:var(--ink);box-shadow:var(--shadow)}
+.chip.on{background:var(--ink);color:#fff}
+.path{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.lvl{border-radius:22px;padding:12px 8px;min-height:128px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;box-shadow:0 7px 0 rgba(0,0,0,.18);position:relative}
+.lvl .n{position:absolute;top:8px;left:10px;font-size:14px;background:rgba(255,255,255,.3);border-radius:99px;padding:1px 8px}
+.lvl .e{font-size:34px;line-height:1.1}
+.lvl .t{font-size:16px;line-height:1.1}
+.lvl .st{position:absolute;top:6px;right:8px;font-size:18px}
+.lvl.wide{grid-column:1/-1;min-height:96px;flex-direction:row;gap:12px}
+.lvl.wide .t{font-size:20px}
+.k1{background:#FF8A3D}.k2{background:#E9A80C}.k3{background:#2FB673}.k4{background:#3E8EDE}.k5{background:#F2577C}.k6{background:#8E6CE0}.k7{background:#1FA3A3}.k8{background:#C2569C}.k9{background:#3A2E39}
+.note{margin-top:16px;background:#fff;border-radius:18px;padding:12px 14px;box-shadow:var(--shadow);font-size:15px;font-weight:500;color:var(--muted);line-height:1.45}
+.note b{color:var(--ink)}
+
+/* kartica */
+.head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.head h2{font-size:clamp(20px,5.4vw,26px);flex:1;line-height:1.1}
+.dots{display:flex;gap:5px;justify-content:center;margin:2px 0 10px;flex-wrap:wrap}
+.dots i{width:14px;height:14px;border-radius:50%;background:#EADBC6}
+.dots i.ok{background:var(--green)}.dots i.no{background:var(--pink)}.dots i.cur{background:var(--ink)}
+.card{background:#fff;border-radius:28px;box-shadow:0 8px 0 #E7D3BC;padding:16px 14px 18px;min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;position:relative;animation:cardIn .3s}
+.card.flip{animation:flip .35s}
+.say{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:14px;background:#FFF4E2;font-size:22px}
+.cpa{position:absolute;top:12px;left:14px;font-size:13px;color:var(--muted);font-weight:600}
+.q{font-size:clamp(46px,14vw,80px);font-weight:700;line-height:1;white-space:nowrap;text-align:center}
+.q.small{font-size:clamp(34px,10vw,56px)}
+.sub{font-size:clamp(18px,5vw,24px);color:var(--muted);text-align:center}
+.qm{display:inline-block;min-width:.9em;color:var(--purple);border-bottom:6px dashed var(--purple);text-align:center}
+.viz{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;min-height:60px}
+.grp{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;max-width:100%}
+.grp .gap{width:10px}
+.it{font-size:clamp(30px,8.5vw,46px);line-height:1;position:relative;display:inline-block}
+.it.x:after{content:"";position:absolute;left:-4px;right:-4px;top:50%;height:5px;background:var(--pink);border-radius:3px;transform:rotate(-35deg)}
+.it.x{opacity:.55}
+.dot{width:clamp(26px,7vw,38px);height:clamp(26px,7vw,38px);border-radius:50%;background:var(--orange);display:inline-block;position:relative}
+.dot.b{background:var(--blue)}
+.dot.q{background:#F3EEFF;border:3px dashed var(--purple)}
+.dot.x{opacity:.5}
+.dot.x:after{content:"";position:absolute;left:-4px;right:-4px;top:45%;height:5px;background:var(--pink);border-radius:3px;transform:rotate(-35deg)}
+.op{font-size:40px;font-weight:700;color:var(--muted)}
+.dice{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:14px;background:#FFF1DA;border-radius:22px;width:150px;height:150px}
+.dice span{border-radius:50%}
+.dice span.on{background:var(--ink)}
+.cover{width:150px;height:150px;border-radius:22px;background:repeating-linear-gradient(45deg,#E7D3BC 0 14px,#F1E3D2 14px 28px);display:flex;align-items:center;justify-content:center;font-size:56px}
+.rows{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.rows .grp{justify-content:flex-start}
+svg{max-width:100%;height:auto}
+
+.pad{display:grid;grid-template-columns:repeat(var(--c,4),minmax(0,1fr));gap:10px;margin-top:14px}
+.num{height:clamp(60px,13vw,80px);font-size:clamp(30px,7.5vw,42px);font-weight:700;border-radius:18px;background:#fff;color:var(--ink);box-shadow:0 6px 0 #E7D3BC}
+.num small{display:block;font-size:13px;color:var(--muted);font-weight:600;margin-top:-4px}
+.num.ok{background:var(--green);color:#fff;box-shadow:0 6px 0 #1E8C55}
+.num.no{background:var(--pink);color:#fff;animation:shake .4s}
+.pad.lock .num{opacity:.55}
+.msg{min-height:34px;text-align:center;font-size:clamp(19px,5vw,24px);margin-top:10px}
+.timer{font-variant-numeric:tabular-nums}
+
+.ov{position:fixed;inset:0;background:rgba(58,46,57,.5);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.ov.hidden{display:none}
+.sheet{background:#fff;border-radius:28px;padding:20px;max-width:500px;width:100%;text-align:center;animation:cardIn .3s;max-height:94dvh;overflow:auto;display:flex;flex-direction:column;gap:12px;align-items:center}
+.big{font-size:64px;line-height:1.1}
+.st1{font-size:clamp(26px,7vw,36px);color:var(--orange)}
+.line{font-size:clamp(20px,5.4vw,26px)}
+.btn{border-radius:20px;padding:14px 24px;font-size:22px;font-weight:700;color:#fff;box-shadow:0 6px 0 rgba(0,0,0,.2);min-height:60px;background:var(--blue)}
+.btn.g{background:var(--green)}.btn.o{background:var(--orange)}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:100%}
+.row .btn{flex:1;min-width:140px}
+#pop{position:fixed;left:50%;top:36%;transform:translate(-50%,-50%);font-size:clamp(40px,11vw,62px);font-weight:700;color:var(--orange);text-shadow:0 4px 0 #fff,0 0 16px #fff;opacity:0;pointer-events:none;z-index:60;white-space:nowrap}
+#pop.show{animation:pop 1s forwards}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes cardIn{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
+@keyframes flip{0%{transform:rotateY(80deg);opacity:.3}100%{transform:none;opacity:1}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-5px)}}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}70%{opacity:1;transform:translate(-50%,-60%)}100%{opacity:0;transform:translate(-50%,-80%)}}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="top">
+    <button class="ib" id="home" aria-label="Početak">🏠</button>
+    <div class="pill" id="score">⭐ 0</div>
+    <div class="grow"></div>
+    <button class="ib" id="snd" aria-label="Zvuk">🔊</button>
+  </div>
+  <main id="scr"></main>
+</div>
+<div class="ov hidden" id="ov"></div>
+<div id="pop"></div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const WORDS = ['nula', 'jedan', 'dva', 'tri', 'četiri', 'pet', 'šest', 'sedam', 'osam', 'devet', 'deset'];
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('kartice_' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('kartice_' + k, JSON.stringify(v)); } catch (e) {} }
+};
+let LIM = store.get('lim', 6);   // raspon brojeva: do 5 ili do 6
+
+/* ---------- zvuk i čitanje naglas ---------- */
+const Snd = {
+  on: store.get('snd', true), ctx: null,
+  t(f, d, v = .12, w = 0, type = 'triangle') {
+    if (!this.on) return;
+    try {
+      if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+      const c = this.ctx, t = c.currentTime + w, o = c.createOscillator(), g = c.createGain();
+      o.type = type; o.frequency.value = f; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d + .05);
+    } catch (e) {}
+  },
+  ok() { [523, 659, 784].forEach((f, i) => this.t(f, .16, .12, i * .08)); },
+  no() { this.t(330, .18, .08, 0, 'sine'); this.t(262, .22, .08, .14, 'sine'); },
+  tap() { this.t(660, .06, .06, 0, 'sine'); },
+  win() { [523, 659, 784, 1047].forEach((f, i) => this.t(f, .22, .13, i * .12)); }
+};
+function speak(text) {
+  if (!Snd.on || !('speechSynthesis' in window)) return;
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'hr-HR'; u.rate = .9; speechSynthesis.speak(u); } catch (e) {}
+}
+document.addEventListener('pointerdown', () => Snd.t(1, .01, .0001), { once: true });
+
+let timers = [];
+const later = (f, ms) => { const id = setTimeout(f, ms); timers.push(id); return id; };
+const clearT = () => { timers.forEach(clearTimeout); timers = []; };
+const ov = $('#ov');
+const sheet = h => { ov.innerHTML = '<div class="sheet">' + h + '</div>'; ov.classList.remove('hidden'); return ov.firstElementChild; };
+const closeOv = () => { ov.classList.add('hidden'); ov.innerHTML = ''; };
+function pop(t) { const p = $('#pop'); p.textContent = t; p.classList.remove('show'); void p.offsetWidth; p.classList.add('show'); }
+function paintScore() { $('#score').textContent = '⭐ ' + store.get('stars', 0); }
+
+/* ---------- slike: predmeti, točkice, kocka, brojevna crta, trešnja ---------- */
+const PAIRS = [['🍎', '🍏'], ['🐞', '🐝'], ['🐤', '🐸'], ['🌸', '🌼'], ['🍓', '🍋'], ['🎈', '⭐'], ['🐟', '🐠']];
+// niz predmeta, s malim razmakom nakon svakog 5. (struktura „pune ruke”)
+function items(n, e, cls = '', startIdx = 0) {
+  let h = '';
+  for (let i = 0; i < n; i++) { if ((startIdx + i) === 5) h += '<span class="gap"></span>'; h += `<span class="it ${typeof cls === 'function' ? cls(i) : cls}">${e}</span>`; }
+  return h;
+}
+function dotRow(n, cls) { let h = ''; for (let i = 0; i < n; i++) { if (i === 5) h += '<span class="gap"></span>'; h += `<span class="dot ${typeof cls === 'function' ? cls(i) : (cls || '')}"></span>`; } return h; }
+const DICE = { 0: [], 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+const dice = n => `<div class="dice">${[...Array(9).keys()].map(i => `<span class="${DICE[n].includes(i) ? 'on' : ''}"></span>`).join('')}</div>`;
+function numberLine(n, to) {
+  const W = 340, pad = 22, step = (W - 2 * pad) / LIM, x = v => pad + v * step;
+  let h = `<svg viewBox="0 0 ${W} 110" width="${W}"><line x1="${pad - 8}" y1="80" x2="${W - pad + 8}" y2="80" stroke="#3A2E39" stroke-width="4" stroke-linecap="round"/>`;
+  for (let v = 0; v <= LIM; v++) h += `<line x1="${x(v)}" y1="70" x2="${x(v)}" y2="90" stroke="#3A2E39" stroke-width="4"/><text x="${x(v)}" y="108" text-anchor="middle" font-size="18" font-weight="700" fill="${v === n ? '#FF8A3D' : '#3A2E39'}">${v}</text>`;
+  h += `<circle cx="${x(n)}" cy="80" r="11" fill="#FF8A3D"/>`;
+  if (to !== undefined) {
+    const x1 = x(n), x2 = x(to), mid = (x1 + x2) / 2;
+    h += `<path d="M${x1} 66 Q${mid} 18 ${x2} 66" fill="none" stroke="#8E6CE0" stroke-width="4" stroke-dasharray="7 5"/><text x="${mid}" y="30" text-anchor="middle" font-size="20" font-weight="700" fill="#8E6CE0">${to > n ? '+1' : '−1'}</text><text x="${x2}" y="62" text-anchor="middle" font-size="22" font-weight="700" fill="#8E6CE0">?</text>`;
+  }
+  return h + '</svg>';
+}
+// trešnja (sakuranbo): gore cijeli broj, dolje dva dijela
+function cherry(top, l, r, inner = '') {
+  const c = (x, y, v, col, rad) => `<circle cx="${x}" cy="${y}" r="${rad}" fill="${v === '?' ? '#F3EEFF' : col}" stroke="${v === '?' ? '#8E6CE0' : '#fff'}" stroke-width="5" ${v === '?' ? 'stroke-dasharray="9 6"' : ''}/><text x="${x}" y="${y + 14}" text-anchor="middle" font-size="40" font-weight="700" fill="${v === '?' ? '#8E6CE0' : '#fff'}">${v}</text>`;
+  return `<div style="display:flex;flex-direction:column;align-items:center;gap:6px">${inner}
+    <svg viewBox="0 0 300 210" width="280"><path d="M150 80 L70 160 M150 80 L230 160" stroke="#2F8F4E" stroke-width="7" stroke-linecap="round"/>
+    ${c(150, 50, top, '#F2577C', 42)}${c(70, 165, l, '#FF8A3D', 38)}${c(230, 165, r, '#3E8EDE', 38)}</svg></div>`;
+}
+
+/* ---------- razine (redoslijed kao u radnoj bilježnici) ---------- */
+// sup: 2 = slike, 1 = točkice, 0 = samo brojevi (CPA). Mijenja se sama.
+const LEVELS = [
+  { id: 1, e: '👀', t: 'Koliko ih je?', cls: 'k1', gen: genCount },
+  { id: 2, e: '➡️', t: 'Više 1, manje 1', cls: 'k2', gen: genOne },
+  { id: 3, e: '🍒', t: 'Rastavi broj', cls: 'k3', gen: genSplit },
+  { id: 4, e: '➕', t: 'Zbrajanje', cls: 'k4', gen: genAdd },
+  { id: 5, e: '➖', t: 'Oduzimanje', cls: 'k5', gen: genSub },
+  { id: 6, e: '0️⃣', t: 'Broj nula', cls: 'k6', gen: genZero },
+  { id: 7, e: '⚖️', t: 'Usporedi', cls: 'k7', gen: genCmp },
+  { id: 8, e: '❓', t: 'Koji broj fali?', cls: 'k8', gen: genMissing },
+  { id: 9, e: '⚡', t: 'Brze kartice', cls: 'k9 wide', gen: genFlash, flash: true }
+];
+const supKey = id => 'sup' + LIM + '_' + id;
+const SUPTXT = ['samo brojevi', 'točkice', 'slike'];
+
+function genCount(s) {
+  const n = rnd(0, LIM), [e] = pick(PAIRS);
+  const viz = s2 => s2 === 2 ? `<div class="grp">${items(n, e)}</div>` : dice(n);
+  return { ans: n, pad: 'num', q: '', sub: 'Koliko ih je? Pogledaj, ne broji!', viz: viz(s), help: viz(2) + dice(n), expl: `Ima ih ${n}.`, read: 'Koliko ih je?', flashHide: s === 0, cover: dice(n) };
+}
+function genOne(s) {
+  const up = Math.random() < .5, n = up ? rnd(0, LIM - 1) : rnd(1, LIM), ans = up ? n + 1 : n - 1, [e] = pick(PAIRS);
+  const viz = s2 => s2 === 0 ? '' : (s2 === 2 ? `<div class="grp">${items(n, e)}${up ? `<span class="it" style="opacity:.35">${e}</span>` : ''}</div>` : '') + numberLine(n, ans);
+  return { ans, pad: 'num', q: `${n} ${up ? '+' : '−'} 1 = <span class="qm">?</span>`, sub: `${n} ${up ? 'više' : 'manje'} 1 je…`, viz: viz(s), help: numberLine(n, ans), expl: `Na crti skoči jedan korak ${up ? 'naprijed' : 'natrag'}: ${n} ${up ? 'više' : 'manje'} 1 je ${ans}.`, read: `${WORDS[n]} ${up ? 'više' : 'manje'} jedan je`, key: `${n}${up ? '+' : '-'}1` };
+}
+function genSplit(s) {
+  const n = rnd(2, LIM), a = rnd(1, n - 1), ans = n - a;
+  const inner = s2 => s2 === 0 ? '' : `<div class="grp">${dotRow(n, i => i < a ? '' : (s2 === 2 ? 'q' : 'b'))}</div>`;
+  return { ans, pad: 'num', q: `${n} je ${a} i <span class="qm">?</span>`, q2: true, sub: 'Trešnja: gore je cijeli broj, dolje dva dijela.', viz: cherry(n, a, '?', inner(s)), help: cherry(n, a, ans, `<div class="grp">${dotRow(n, i => i < a ? '' : 'b')}</div>`), expl: `${n} je ${a} i ${ans}.`, read: `${WORDS[n]} je ${WORDS[a]} i`, key: `${n}=${a}+?` };
+}
+function genAdd(s) {
+  const a = rnd(1, LIM - 1), b = rnd(1, LIM - a), ans = a + b, [e1, e2] = pick(PAIRS);
+  const viz = s2 => s2 === 0 ? '' : s2 === 2 ? `<div class="grp">${items(a, e1)}</div><span class="op">+</span><div class="grp">${items(b, e2)}</div>` : `<div class="grp">${dotRow(a)}<span class="gap"></span>${dotRow(b, 'b')}</div>`;
+  return { ans, pad: 'num', q: `${a} + ${b} = <span class="qm">?</span>`, sub: `${a} više ${b} je…`, viz: viz(s), help: `<div class="grp">${dotRow(ans, i => i < a ? '' : 'b')}</div>`, expl: `${a} i još ${b} je ${ans}.`, read: `${WORDS[a]} više ${WORDS[b]} je`, key: `${a}+${b}` };
+}
+function genSub(s) {
+  const a = rnd(1, LIM), b = rnd(1, a), ans = a - b, [e] = pick(PAIRS);
+  const viz = s2 => s2 === 0 ? '' : s2 === 2 ? `<div class="grp">${items(a, e, i => i >= a - b ? 'x' : '')}</div>` : `<div class="grp">${dotRow(a, i => i >= a - b ? 'x' : '')}</div>`;
+  return { ans, pad: 'num', q: `${a} − ${b} = <span class="qm">?</span>`, sub: `${a} manje ${b} je…`, viz: viz(s), help: `<div class="grp">${dotRow(a, i => i >= a - b ? 'x' : '')}</div>`, expl: `Imamo ${a}, ${b} prekrižimo. Ostane ${ans}.`, read: `${WORDS[a]} manje ${WORDS[b]} je`, key: `${a}-${b}` };
+}
+function genZero(s) {
+  const n = rnd(0, LIM), k = rnd(0, 3), [e] = pick(PAIRS);
+  const T = [[`${n} + 0`, n, `${WORDS[n]} više nula je`], [`0 + ${n}`, n, `nula više ${WORDS[n]} je`], [`${n} − 0`, n, `${WORDS[n]} manje nula je`], [`${n} − ${n}`, 0, `${WORDS[n]} manje ${WORDS[n]} je`]][k];
+  const vizA = k === 3 ? `<div class="grp">${items(n, e, 'x')}</div>` : `<div class="grp">${items(n, e)}</div>${k < 2 ? '<span class="op">+ ništa</span>' : '<span class="op">− ništa</span>'}`;
+  return { ans: T[1], pad: 'num', q: `${T[0]} = <span class="qm">?</span>`, sub: k === 3 ? 'Sve odu – koliko ostane?' : 'Nula znači ništa.', viz: s === 0 ? '' : vizA, help: vizA, expl: k === 3 ? `Kad sve odu, ostane 0.` : `Kad dodamo ili oduzmemo nulu, broj ostane isti: ${n}.`, read: T[2], key: T[0] };
+}
+function genCmp(s) {
+  let a = rnd(0, LIM), b = Math.random() < .25 ? a : rnd(0, LIM);
+  const ans = a < b ? '<' : a > b ? '>' : '=', [e1, e2] = pick(PAIRS);
+  const viz = s2 => s2 === 0 ? '' : `<div class="rows"><div class="grp">${s2 === 2 ? items(a, e1) : dotRow(a)}</div><div class="grp">${s2 === 2 ? items(b, e2) : dotRow(b, 'b')}</div></div>`;
+  return { ans, pad: 'cmp', q: `${a} <span class="qm">?</span> ${b}`, sub: 'Usporedi: manji, jednak ili veći?', viz: viz(s), help: viz(1), expl: ans === '=' ? `${a} je jednako ${b}: ${a} = ${b}.` : ans === '<' ? `${a} je manje od ${b}: ${a} < ${b}. Otvorena usta gledaju veći broj.` : `${a} je veće od ${b}: ${a} > ${b}. Otvorena usta gledaju veći broj.`, read: `usporedi ${WORDS[a]} i ${WORDS[b]}`, key: `${a}?${b}` };
+}
+function genMissing(s) {
+  const c = rnd(1, LIM), a = rnd(0, c), b = c - a, k = rnd(0, 3);
+  // a + ? = c | ? + b = c | c − ? = a | ? − b = a
+  const F = [[`${a} + <span class="qm">?</span> = ${c}`, b, a, 'q'], [`<span class="qm">?</span> + ${b} = ${c}`, a, b, 'q'], [`${c} − <span class="qm">?</span> = ${a}`, b, a, 'x'], [`<span class="qm">?</span> − ${b} = ${a}`, c, a, 'q2']][k];
+  const vz = k < 2 ? `<div class="grp">${dotRow(c, i => i < F[2] ? '' : 'q')}</div>` : k === 2 ? `<div class="grp">${dotRow(c, i => i < a ? '' : 'x q')}</div>` : `<div class="grp">${dotRow(c, i => i < a ? '' : 'x')}</div>`;
+  return { ans: F[1], pad: 'num', q: F[0], q2: true, sub: k < 2 ? `Koliko fali do ${c}?` : 'Koji broj fali?', viz: s === 0 ? '' : vz, help: vz, expl: k === 0 ? `${a} + ${b} = ${c}` : k === 1 ? `${a} + ${b} = ${c}` : `${c} − ${b} = ${a}`, read: 'koji broj fali?', key: F[0] };
+}
+function genFlash() {
+  const add = Math.random() < .5;
+  const c = add ? genAdd(0) : genSub(0);
+  return { ...c, viz: '', sub: '' };
+}
+
+/* ---------- početni zaslon ---------- */
+function home() {
+  clearT(); closeOv(); paintScore();
+  try { speechSynthesis.cancel(); } catch (e) {}
+  const best = id => store.get('best' + LIM + '_' + id, 0);
+  const fb = store.get('flashBest' + LIM, null);
+  $('#scr').innerHTML = `
+    <div class="hello"><div class="owl">🦉</div><div><h1>Računske kartice</h1><p>Kartice idu redom kao u bilježnici. Odaberi karticu!</p></div></div>
+    <div class="range">Brojevi do: <button class="chip ${LIM === 5 ? 'on' : ''}" data-l="5">5</button><button class="chip ${LIM === 6 ? 'on' : ''}" data-l="6">6</button></div>
+    <div class="path">${LEVELS.map(L => {
+      const b = best(L.id), sup = store.get(supKey(L.id), 2);
+      const st = L.flash ? (fb ? '🏆' : '') : b >= 9 && sup === 0 ? '🏆' : b >= 8 ? '⭐' : '';
+      return `<button class="lvl ${L.cls}" data-id="${L.id}">${L.flash ? '' : `<span class="n">${L.id}</span>`}<span class="st">${st}</span><span class="e">${L.e}</span><span class="t">${L.t}${L.flash ? `<br><small style="font-size:15px;font-weight:500">Japanske računske kartice${fb ? ` · rekord ${(fb / 1000).toFixed(1).replace('.', ',')} s` : ''}</small>` : ''}</span></button>`;
+    }).join('')}</div>
+    <div class="note"><b>Za roditelje:</b> jedna kartica = 10 zadataka (2–3 minute). Svaka razina ide od <b>slike → točkica → samo brojeva</b>: kad dijete 3 puta zaredom točno odgovori iz prve, slika se makne. Kad pogriješi, slika se vrati i pokaže se pomoć. ⭐ = 8 od 10 točno, 🏆 = bez slika. Tipka 🔈 čita zadatak naglas, kao kod japanskih kartica koje se čitaju glasno.</div>`;
+  document.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { Snd.tap(); LIM = +b.dataset.l; store.set('lim', LIM); home(); });
+  document.querySelectorAll('.lvl').forEach(b => b.onclick = () => { Snd.tap(); play(LEVELS.find(L => L.id === +b.dataset.id)); });
+}
+
+/* ---------- igra jedne kartice ---------- */
+function play(L) {
+  clearT(); closeOv();
+  const N = 10;
+  let i = 0, results = [], cur = null, tries = 0, lock = true, sup = store.get(supKey(L.id), 2), streak = 0, lastKey = '', t0 = performance.now(), tick = null;
+  $('#scr').innerHTML = `<div class="head"><button class="ib" id="back" aria-label="Natrag">⬅️</button><h2>${L.e} ${L.t}</h2>${L.flash ? '<div class="pill timer" id="tm">0,0 s</div>' : ''}</div>
+    <div class="dots" id="prog"></div><div id="cardBox"></div><div class="msg" id="msg"></div><div class="pad lock" id="pad"></div>`;
+  $('#back').onclick = () => { Snd.tap(); clearInterval(tick); home(); };
+  if (L.flash) { t0 = performance.now(); tick = setInterval(() => { const t = $('#tm'); if (!t) return clearInterval(tick); if (ov.classList.contains('hidden')) t.textContent = ((performance.now() - t0) / 1000).toFixed(1).replace('.', ',') + ' s'; }, 100); }
+
+  function prog() { $('#prog').innerHTML = [...Array(N).keys()].map(k => `<i class="${k < results.length ? (results[k] ? 'ok' : 'no') : k === i ? 'cur' : ''}"></i>`).join(''); }
+  function buildPad(type) {
+    const p = $('#pad');
+    if (type === 'cmp') { p.style.setProperty('--c', 3); p.innerHTML = [['<', 'manji'], ['=', 'jednak'], ['>', 'veći']].map(([v, l]) => `<button class="num" data-v="${v}">${v}<small>${l}</small></button>`).join(''); }
+    else { p.style.setProperty('--c', LIM + 1 <= 6 ? 6 : 4); p.innerHTML = [...Array(LIM + 1).keys()].map(v => `<button class="num" data-v="${v}">${v}</button>`).join(''); }
+    p.querySelectorAll('.num').forEach(b => b.onclick = () => answer(b));
+  }
+  function next() {
+    if (i >= N) return finish();
+    let c, guard = 0;
+    do { c = L.gen(L.flash ? 0 : sup); } while ((c.key || c.q + c.ans) === lastKey && guard++ < 20);
+    cur = c; lastKey = c.key || c.q + c.ans; tries = 0;
+    $('#cardBox').innerHTML = `<div class="card ${i ? 'flip' : ''}">
+      <button class="say" id="say" aria-label="Pročitaj naglas">🔈</button>
+      ${L.flash ? '' : `<div class="cpa">${SUPTXT[sup]}</div>`}
+      ${c.viz ? `<div class="viz" id="viz">${c.viz}</div>` : ''}
+      ${c.q ? `<div class="q ${c.q2 ? 'small' : ''}">${c.q}</div>` : ''}
+      ${c.sub ? `<div class="sub">${c.sub}</div>` : ''}</div>`;
+    $('#say').onclick = () => speak(c.read);
+    $('#msg').textContent = '';
+    buildPad(c.pad); prog();
+    lock = false; $('#pad').classList.remove('lock');
+    if (c.flashHide) later(() => { const v = $('#viz'); if (v) v.innerHTML = '<div class="cover">🙈</div>'; }, 1500);   // samo pogledom
+  }
+  function answer(btn) {
+    if (lock) return;
+    const v = btn.dataset.v, ok = String(cur.ans) === v;
+    if (ok) {
+      lock = true; $('#pad').classList.add('lock'); btn.classList.add('ok');
+      const first = tries === 0;
+      if (results.length === i) results.push(first);
+      if (first) {
+        Snd.ok(); pop(pick(['Bravo!', 'Točno!', 'Super!', 'Tako je!']));
+        store.set('stars', store.get('stars', 0) + 1); paintScore();
+        if (!L.flash && ++streak >= 3 && sup > 0) { sup--; streak = 0; store.set(supKey(L.id), sup); later(() => pop(sup === 1 ? 'Sad točkice! 🔵' : 'Sad samo brojevi! 🔢'), 700); }
+      } else { Snd.ok(); }
+      $('#msg').textContent = cur.expl;
+      i++; prog();
+      later(next, first ? 900 : 1500);
+    } else {
+      tries++; Snd.no(); btn.classList.add('no'); later(() => btn.classList.remove('no'), 600);
+      if (results.length === i) results.push(false);
+      streak = 0;
+      if (!L.flash && sup < 2 && tries === 1) { sup++; store.set(supKey(L.id), sup); }
+      lock = true;
+      later(() => {   // pomoć: slika + objašnjenje, pa dijete pokuša opet
+        const sh = sheet(`<div class="owl">🦉</div><div class="line">Pogledaj:</div><div class="viz">${cur.help}</div><div class="line">${cur.expl}</div><button class="btn g" id="again">Probat ću opet 👍</button>`);
+        sh.querySelector('#again').onclick = () => { Snd.tap(); closeOv(); lock = false; };
+      }, 500);
+    }
+  }
+  function finish() {
+    clearInterval(tick);
+    const score = results.filter(Boolean).length, key = 'best' + LIM + '_' + L.id;
+    if (score > store.get(key, 0)) store.set(key, score);
+    let rec = '';
+    if (L.flash) {
+      const t = performance.now() - t0, fb = store.get('flashBest' + LIM, null);
+      if (score >= 8 && (fb === null || t < fb)) { store.set('flashBest' + LIM, t); rec = `<div class="line">🏆 Novi rekord: ${(t / 1000).toFixed(1).replace('.', ',')} s</div>`; }
+      else rec = `<div class="line">Vrijeme: ${(t / 1000).toFixed(1).replace('.', ',')} s${fb ? ` (rekord ${(fb / 1000).toFixed(1).replace('.', ',')} s)` : ''}</div>`;
+    }
+    Snd.win();
+    const nextL = LEVELS.find(x => x.id === L.id + 1);
+    const sh = sheet(`<div class="big">${score >= 8 ? '🏆' : '🌟'}</div><div class="st1">${score >= 8 ? 'Odlično!' : 'Bravo za trud!'}</div>
+      <div class="line">Točno iz prve: <b>${score} od ${N}</b></div>${rec}
+      ${!L.flash ? `<div class="line" style="font-size:17px;color:var(--muted)">Sljedeći put: ${SUPTXT[sup]}</div>` : ''}
+      <div class="row"><button class="btn o" id="rep">Još jednom 🔁</button>${nextL && score >= 8 ? `<button class="btn g" id="nx">Dalje ➜</button>` : ''}</div>
+      <button class="btn" id="hm" style="background:var(--muted)">Sve kartice</button>`);
+    sh.querySelector('#rep').onclick = () => { Snd.tap(); play(L); };
+    if (sh.querySelector('#nx')) sh.querySelector('#nx').onclick = () => { Snd.tap(); play(nextL); };
+    sh.querySelector('#hm').onclick = () => { Snd.tap(); home(); };
+  }
+  next();
+}
+
+function paintSnd() { $('#snd').textContent = Snd.on ? '🔊' : '🔇'; }
+$('#snd').onclick = () => { Snd.on = !Snd.on; store.set('snd', Snd.on); paintSnd(); Snd.tap(); };
+$('#home').onclick = () => { Snd.tap(); home(); };
+paintSnd(); home();
+}
+</script>
+</body>
+</html>
